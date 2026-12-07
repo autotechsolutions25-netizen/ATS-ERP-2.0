@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoTech Solution | Cloud ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sap-header { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); }
+        .sap-sidebar { background-color: #0f172a; }
+        .nav-active { background-color: #1e293b; border-left: 4px solid #38bdf8; color: #ffffff; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; overflow: visible !important; height: auto !important; }
+            main { overflow: visible !important; padding: 0 !important; }
+            #printable-doc { border: none !important; box-shadow: none !important; width: 100% !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans h-screen flex flex-col overflow-hidden">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-50 p-4">
+        <div class="bg-white p-7 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <i class="fas fa-cloud text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-800">AutoTech Solution</h2>
+                <p class="text-xs text-slate-500 uppercase tracking-widest mt-1">Cloud ERP • Mobile & Web</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase">User ID</label>
+                    <input type="text" id="username" value="admin" class="w-full mt-1 p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase">Password</label>
+                    <input type="password" id="password" value="admin123" class="w-full mt-1 p-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2.5 rounded-lg hover:bg-blue-700 transition font-bold shadow-md">Login to Cloud ERP</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app-interface" class="hidden flex-1 flex flex-col h-full">
+        
+        <!-- HEADER -->
+        <header class="sap-header text-white flex items-center justify-between px-4 py-2.5 shadow-lg no-print z-30">
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-300 hover:text-white p-1.5 rounded-lg bg-slate-800">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+                <span class="font-extrabold text-base md:text-lg tracking-wide flex items-center">
+                    <i class="fas fa-microchip text-sky-400 mr-2"></i>AutoTech <span class="text-sky-400 ml-1">ERP</span>
+                </span>
+                <div class="hidden sm:flex items-center bg-slate-800 border border-slate-600 rounded-lg text-white px-2.5 py-1">
+                    <i class="fas fa-terminal text-sky-400 mr-2 text-xs"></i>
+                    <input type="text" id="tcode-input" placeholder="T-Code (DEAL01...)" class="bg-transparent uppercase outline-none text-xs w-36 font-mono font-bold text-sky-300 placeholder-slate-400" onkeypress="if(event.key==='Enter') executeTCode()">
+                    <button onclick="executeTCode()" class="bg-sky-500 hover:bg-sky-600 text-slate-950 px-2 py-0.5 rounded text-xs ml-1 font-bold">GO</button>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 md:space-x-3 text-xs">
+                <span id="cloud-status" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full font-medium flex items-center">
+                    <i class="fas fa-circle text-[8px] mr-1.5 animate-pulse"></i> Cloud Ready
+                </span>
+                <button onclick="logout()" class="bg-rose-500/20 text-rose-300 hover:bg-rose-500 hover:text-white px-2.5 py-1.5 rounded-lg transition font-semibold">
+                    <i class="fas fa-power-off"></i> <span class="hidden sm:inline ml-1">Exit</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-1 flex overflow-hidden relative">
+            <!-- MOBILE OVERLAY -->
+            <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 z-20 hidden md:hidden"></div>
+
+            <!-- SIDEBAR -->
+            <aside id="sidebar" class="sap-sidebar w-64 text-slate-300 flex flex-col select-none no-print overflow-y-auto fixed md:static inset-y-0 left-0 z-30 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+                <div class="p-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider flex justify-between items-center">
+                    <span>Enterprise Modules</span>
+                    <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-400"><i class="fas fa-times"></i></button>
+                </div>
+                
+                <nav class="flex-1 px-2 space-y-1 text-sm">
+                    <a href="#" onclick="loadModule('DASH01', this)" class="nav-item flex items-center px-3 py-2.5 rounded-lg hover:bg-slate-800 transition">
+                        <i class="fas fa-chart-line w-6 text-sky-400"></i>
+                        <span class="font-medium">Executive Dashboard</span>
+                    </a>
+
+                    <div>
+                        <button onclick="document.getElementById('sub-master').classList.toggle('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-slate-800 transition text-left">
+                            <span class="flex items-center"><i class="fas fa-address-book w-6 text-amber-400"></i><span>Party Master</span></span>
+                            <i class="fas fa-chevron-down text-xs text-slate-500"></i>
+                        </button>
+                        <div id="sub-master" class="pl-8 space-y-1 mt-1">
+                            <a href="#" onclick="loadModule('CLI01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Clients & Vendors (CLI01)</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button onclick="document.getElementById('sub-deals').classList.toggle('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-slate-800 transition text-left">
+                            <span class="flex items-center"><i class="fas fa-calculator w-6 text-emerald-400"></i><span>Deals & Margin</span></span>
+                            <i class="fas fa-chevron-down text-xs text-slate-500"></i>
+                        </button>
+                        <div id="sub-deals" class="pl-8 space-y-1 mt-1">
+                            <a href="#" onclick="loadModule('DEAL01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Costing & Profit (DEAL01)</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button onclick="document.getElementById('sub-billing').classList.toggle('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-slate-800 transition text-left">
+                            <span class="flex items-center"><i class="fas fa-file-invoice-dollar w-6 text-purple-400"></i><span>Sales & Billing</span></span>
+                            <i class="fas fa-chevron-down text-xs text-slate-500"></i>
+                        </button>
+                        <div id="sub-billing" class="pl-8 space-y-1 mt-1">
+                            <a href="#" onclick="loadModule('QUO01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Quote / PI / Invoice (QUO01)</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button onclick="document.getElementById('sub-finance').classList.toggle('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-slate-800 transition text-left">
+                            <span class="flex items-center"><i class="fas fa-truck-fast w-6 text-rose-400"></i><span>Accounts & Dispatch</span></span>
+                            <i class="fas fa-chevron-down text-xs text-slate-500"></i>
+                        </button>
+                        <div id="sub-finance" class="pl-8 space-y-1 mt-1">
+                            <a href="#" onclick="loadModule('PAY01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Payments & Advice (PAY01)</a>
+                            <a href="#" onclick="loadModule('LOG01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Dates & Docket (LOG01)</a>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="p-3 bg-slate-950 text-[11px] text-slate-500 text-center border-t border-slate-800">
+                    Supabase Cloud Sync • v3.0
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT AREA -->
+            <main class="flex-1 bg-slate-100 p-3 md:p-5 overflow-y-auto">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 px-4 py-3 mb-4 flex justify-between items-center no-print">
+                    <div>
+                        <h1 id="module-title" class="text-base md:text-lg font-bold text-slate-800">Welcome to AutoTech Solution</h1>
+                        <p id="module-sub" class="text-xs text-slate-500">T-Code: DASH01</p>
+                    </div>
+                    <button onclick="loadModule(currentTCode)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
+                        <i class="fas fa-sync-alt mr-1"></i> Refresh
+                    </button>
+                </div>
+
+                <div id="module-container" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 md:p-6 min-h-[500px]"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- EMBEDDED MODULE TEMPLATES                                             -->
+    <!-- ===================================================================== -->
+
+    <!-- 1. DASH01 -->
+    <template id="tpl-DASH01">
+        <div class="space-y-6">
+            <div class="flex flex-wrap gap-2 justify-between items-center">
+                <h2 class="text-lg md:text-xl font-bold text-slate-800">Cloud Business & Profit Overview</h2>
+                <button onclick="loadModule('DEAL01')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs md:text-sm font-semibold hover:bg-blue-700 shadow">
+                    <i class="fas fa-plus mr-1"></i> New Deal / Costing
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-cards"></div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-700">Live Deals & Profit Margin Summary</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs md:text-sm whitespace-nowrap">
+                        <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th class="p-3">Deal ID / PO</th>
+                                <th class="p-3">Client</th>
+                                <th class="p-3">Vendor (Mode)</th>
+                                <th class="p-3 text-right">Investment</th>
+                                <th class="p-3 text-right">Client Base</th>
+                                <th class="p-3 text-right">Net Profit</th>
+                                <th class="p-3 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-deals-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 2. CLI01 -->
+    <template id="tpl-CLI01">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-slate-50 p-4 md:p-5 rounded-xl border border-slate-200">
+                <h3 class="font-bold text-slate-800 mb-4"><i class="fas fa-user-plus text-blue-600 mr-2"></i>Add Client / Vendor</h3>
+                <form onsubmit="saveParty(event)" class="space-y-3 text-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Party Type</label>
+                        <select id="p-type" class="w-full mt-1 p-2 border rounded-lg bg-white">
+                            <option value="CLIENT">Client (e.g. IOCL, HPCL)</option>
+                            <option value="VENDOR">Vendor / Third-Party Supplier</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Company / Party Name</label>
+                        <input type="text" id="p-name" placeholder="e.g. Indian Oil Corporation Ltd." class="w-full mt-1 p-2 border rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">GSTIN (Optional)</label>
+                        <input type="text" id="p-gst" placeholder="06AAACI1681G1Z..." class="w-full mt-1 p-2 border rounded-lg uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Address & State</label>
+                        <textarea id="p-addr" rows="2" placeholder="Panipat Refinery, Haryana" class="w-full mt-1 p-2 border rounded-lg" required></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Contact Person / Phone</label>
+                        <input type="text" id="p-contact" placeholder="Mr. Sharma - 9876543210" class="w-full mt-1 p-2 border rounded-lg">
+                    </div>
+                    <button type="submit" id="btn-save-party" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-bold hover:bg-blue-700">Save to Cloud</button>
+                </form>
+            </div>
+            <div class="lg:col-span-2 border border-slate-200 rounded-xl overflow-hidden">
+                <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Registered Clients & Vendors</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs md:text-sm">
+                        <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                            <tr>
+                                <th class="p-3">Type</th>
+                                <th class="p-3">Company Name</th>
+                                <th class="p-3">GSTIN</th>
+                                <th class="p-3">Address</th>
+                                <th class="p-3">Del</th>
+                            </tr>
+                        </thead>
+                        <tbody id="party-list" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 3. DEAL01 -->
+    <template id="tpl-DEAL01">
+        <div class="space-y-6">
+            <div class="flex flex-wrap gap-2 justify-between items-center border-b pb-3">
+                <div>
+                    <h2 class="text-lg md:text-xl font-bold text-slate-800">Deal Costing & Profit Engine</h2>
+                    <p class="text-xs text-slate-500">Vendor Buy (With/Without GST) vs Client Quote & Profit</p>
+                </div>
+                <span id="deal-code-badge" class="bg-blue-100 text-blue-800 font-mono font-bold px-3 py-1 rounded-lg text-sm"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Select Client (IOCL)</label>
+                    <select id="d-client" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Client PO / Ref No.</label>
+                    <input type="text" id="d-po" placeholder="IOCL/PO/2026/889" class="w-full mt-1 p-2 border rounded-lg text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Third-Party Vendor</label>
+                    <select id="d-vendor" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Vendor Billing Mode</label>
+                    <select id="d-buy-mode" onchange="recalcDeal()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-bold text-blue-700">
+                        <option value="WITH_GST">With GST (ITC Available)</option>
+                        <option value="WITHOUT_GST">Without GST (Unregistered)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="border rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs min-w-[750px]">
+                        <thead class="bg-slate-800 text-white uppercase">
+                            <tr>
+                                <th class="p-2.5">Material Description & HSN</th>
+                                <th class="p-2.5 w-20">Qty</th>
+                                <th class="p-2.5 w-28">Vendor Rate</th>
+                                <th class="p-2.5 w-20">GST %</th>
+                                <th class="p-2.5 w-24 bg-emerald-900">Margin %</th>
+                                <th class="p-2.5 w-28 bg-emerald-900">Client Rate</th>
+                                <th class="p-2.5 text-right">Net Profit</th>
+                                <th class="p-2.5 w-10"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="deal-items-body" class="divide-y"></tbody>
+                    </table>
+                </div>
+                <div class="p-3 bg-slate-50 border-t flex flex-wrap gap-3 justify-between items-center">
+                    <button type="button" onclick="addDealRow()" class="bg-slate-700 text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-slate-800">
+                        <i class="fas fa-plus mr-1"></i> Add Item
+                    </button>
+                    <div class="flex items-center space-x-2 text-xs">
+                        <span class="font-bold text-slate-600">Extra Freight/Misc (₹):</span>
+                        <input type="number" id="d-extra-cost" value="0" oninput="recalcDeal()" class="w-24 p-1.5 border rounded text-right font-mono">
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                    <div class="text-xs font-bold text-amber-700">Vendor Outflow (Cash)</div>
+                    <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-vendor-cash">₹0.00</div>
+                    <div class="text-[11px] text-slate-500" id="sum-itc-note">Includes ₹0.00 GST ITC</div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-100 border border-slate-300">
+                    <div class="text-xs font-bold text-slate-600">Effective Investment</div>
+                    <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-effective-cost">₹0.00</div>
+                    <div class="text-[11px] text-slate-500">Base Cost + Freight</div>
+                </div>
+                <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                    <div class="text-xs font-bold text-blue-700">Client Invoice (With GST)</div>
+                    <div class="text-xl font-extrabold text-blue-900 mt-1" id="sum-client-gross">₹0.00</div>
+                    <div class="text-[11px] text-blue-600" id="sum-client-base">Base: ₹0.00 + GST</div>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-600 text-white shadow-lg">
+                    <div class="text-xs font-bold uppercase opacity-90">Your Net Pure Profit</div>
+                    <div class="text-2xl font-extrabold mt-1" id="sum-net-profit">₹0.00</div>
+                    <div class="text-xs opacity-90" id="sum-profit-pct">Margin: 0%</div>
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button onclick="saveDeal()" id="btn-save-deal" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold shadow-md">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i> Save Deal & Make Quote/PI
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- 4. QUO01 -->
+    <template id="tpl-QUO01">
+        <div class="space-y-4">
+            <div class="bg-slate-100 p-4 rounded-xl border flex flex-wrap gap-3 items-end justify-between no-print">
+                <div class="flex flex-wrap gap-3 w-full md:w-auto">
+                    <div class="w-full sm:w-auto">
+                        <label class="block text-xs font-bold text-slate-600">Select Saved Deal</label>
+                        <select id="q-deal-select" onchange="renderDocument()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-bold"></select>
+                    </div>
+                    <div class="w-full sm:w-auto">
+                        <label class="block text-xs font-bold text-slate-600">Document Type</label>
+                        <select id="q-doc-type" onchange="renderDocument()" class="w-full mt-1 p-2 border rounded-lg bg-blue-600 text-white text-sm font-bold">
+                            <option value="QUOTATION">QUOTATION</option>
+                            <option value="PROFORMA INVOICE">PROFORMA INVOICE (PI)</option>
+                            <option value="TAX INVOICE">TAX INVOICE</option>
+                        </select>
+                    </div>
+                    <div class="w-full sm:w-auto">
+                        <label class="block text-xs font-bold text-slate-600">Document No.</label>
+                        <input type="text" id="q-doc-no" value="ATS/2026/001" oninput="renderDocument()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-mono">
+                    </div>
+                </div>
+                <button onclick="window.print()" class="w-full md:w-auto bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-slate-800 shadow">
+                    <i class="fas fa-file-pdf mr-2"></i> Print / Save PDF
+                </button>
+            </div>
+            <div class="overflow-x-auto">
+                <div id="printable-doc" class="bg-white border-2 border-slate-300 p-6 md:p-8 rounded-lg min-w-[650px] max-w-4xl mx-auto shadow-sm text-slate-800"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 5. PAY01 -->
+    <template id="tpl-PAY01">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="bg-slate-50 p-4 md:p-5 rounded-xl border">
+                <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-money-check-alt text-emerald-600 mr-2"></i>Payment & Advice Proof</h3>
+                <form onsubmit="savePayment(event)" class="space-y-3 text-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Link to Deal</label>
+                        <select id="pay-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Transaction Type</label>
+                        <select id="pay-type" class="w-full mt-1 p-2 border rounded-lg bg-white font-bold">
+                            <option value="VENDOR_PAID">Paid to Vendor (Outflow)</option>
+                            <option value="CLIENT_RECEIVED">Received from Client (Inflow)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600">Stage</label>
+                            <select id="pay-stage" class="w-full mt-1 p-2 border rounded-lg bg-white">
+                                <option value="ADVANCE">Advance</option>
+                                <option value="PARTIAL">Partial</option>
+                                <option value="FULL_FINAL">Full & Final</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600">Amount (₹)</label>
+                            <input type="number" step="0.01" id="pay-amount" required class="w-full mt-1 p-2 border rounded-lg font-mono">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600">Date</label>
+                            <input type="date" id="pay-date" required class="w-full mt-1 p-2 border rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600">UTR / Ref No.</label>
+                            <input type="text" id="pay-utr" placeholder="UTR123456" class="w-full mt-1 p-2 border rounded-lg">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Upload Payment Advice (PDF or Image)</label>
+                        <input type="file" id="pay-proof" accept="image/*,application/pdf" class="w-full mt-1 text-xs border p-1.5 rounded-lg bg-white">
+                    </div>
+                    <button type="submit" id="btn-save-pay" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-bold hover:bg-emerald-700">Upload & Save Record</button>
+                </form>
+            </div>
+            <div class="lg:col-span-2 border rounded-xl overflow-hidden">
+                <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Cloud Payment Ledger & Advice Proofs</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs whitespace-nowrap">
+                        <thead class="bg-slate-100 uppercase text-slate-600">
+                            <tr>
+                                <th class="p-3">Date / Deal</th>
+                                <th class="p-3">Type & Stage</th>
+                                <th class="p-3">UTR / Ref</th>
+                                <th class="p-3 text-right">Amount</th>
+                                <th class="p-3 text-center">Advice File</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pay-list" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 6. LOG01 -->
+    <template id="tpl-LOG01">
+        <div class="space-y-6">
+            <div class="bg-slate-50 p-4 md:p-5 rounded-xl border">
+                <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-shipping-fast text-blue-600 mr-2"></i>Material Purchase, Sale & Docket Entry</h3>
+                <form onsubmit="saveLogistics(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Select Deal</label>
+                        <select id="log-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Purchase Date (Vendor)</label>
+                        <input type="date" id="log-buy-date" class="w-full mt-1 p-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Vendor Bill / Challan No.</label>
+                        <input type="text" id="log-v-bill" placeholder="VND/INV/901" class="w-full mt-1 p-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Sale / Dispatch Date</label>
+                        <input type="date" id="log-sell-date" class="w-full mt-1 p-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Transporter / Courier</label>
+                        <input type="text" id="log-transporter" placeholder="e.g. TCI / BlueDart" class="w-full mt-1 p-2 border rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Docket / LR / E-Way Bill</label>
+                        <input type="text" id="log-docket" placeholder="LR-8849201 | EWB-1122" class="w-full mt-1 p-2 border rounded-lg">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600">Delivery Status & Remarks</label>
+                        <input type="text" id="log-remarks" placeholder="Delivered at IOCL Gate No. 2, POD Received" class="w-full mt-1 p-2 border rounded-lg">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" id="btn-save-log" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold hover:bg-blue-700">Save to Cloud</button>
+                    </div>
+                </form>
+            </div>
+            <div class="border rounded-xl overflow-hidden">
+                <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Material Movement & Docket Log</div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs whitespace-nowrap">
+                        <thead class="bg-slate-100 uppercase text-slate-600">
+                            <tr>
+                                <th class="p-3">Deal ID</th>
+                                <th class="p-3">Purchased On</th>
+                                <th class="p-3">Sold/Dispatched</th>
+                                <th class="p-3">Transporter & Docket</th>
+                                <th class="p-3">Remarks / POD</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-list" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // =========================================================================
+        // 1. SUPABASE CONFIGURATION (YAHAN APNI DETAILS DAALEIN)
+        // =========================================================================
+        const SUPABASE_URL = 'https://tryrdgbfbwksbifbhplx.supabase.co/rest/v1/';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyeXJkZ2JmYndrc2JpZmJocGx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTIxMDcsImV4cCI6MjExMjIyODEwN30.h_vPmXTSFAO3oMSMbys9yXo6lQZ6aA_CE6Khb0bmklo';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentTCode = 'DASH01';
+        let cachedDeals = [];
+        let cachedParties = [];
+
+        const formatINR = (num) => '₹' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function toggleMobileSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.toggle('hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            if (document.getElementById('username').value === 'admin' && document.getElementById('password').value === 'admin123') {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-interface').classList.remove('hidden');
+                loadModule('DASH01');
+            } else {
+                alert('Invalid Credentials! Use admin / admin123');
+            }
+        }
+
+        function logout() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('app-interface').classList.add('hidden');
+        }
+
+        function executeTCode() {
+            const tcode = document.getElementById('tcode-input').value.trim().toUpperCase();
+            if (tcode) loadModule(tcode);
+        }
+
+        async function loadModule(tcode, el = null) {
+            currentTCode = tcode;
+            const container = document.getElementById('module-container');
+            const title = document.getElementById('module-title');
+            const sub = document.getElementById('module-sub');
+
+            // Close mobile sidebar if open
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+
+            if (el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('nav-active'));
+                el.classList.add('nav-active');
+            }
+
+            const tpl = document.getElementById(`tpl-${tcode}`);
+            if (!tpl) {
+                container.innerHTML = `<div class="bg-rose-50 border border-rose-200 text-rose-700 p-5 rounded-xl font-bold">T-Code '${tcode}' Not Found</div>`;
+                return;
+            }
+
+            container.innerHTML = `<div class="text-center py-16"><i class="fas fa-circle-notch fa-spin text-3xl text-blue-600"></i><p class="mt-2 text-xs text-slate-500">Syncing with Supabase Cloud...</p></div>`;
+            title.innerText = `Transaction: ${tcode}`;
+            sub.innerText = `Cloud Module: ${tcode}`;
+
+            setTimeout(async () => {
+                container.innerHTML = tpl.innerHTML;
+                if (tcode === 'DASH01') await initDASH01();
+                if (tcode === 'CLI01') await renderParties();
+                if (tcode === 'DEAL01') await initDEAL01();
+                if (tcode === 'QUO01') await initQUO01();
+                if (tcode === 'PAY01') await initPAY01();
+                if (tcode === 'LOG01') await initLOG01();
+            }, 50);
+        }
+
+        // =========================================================================
+        // MODULE 1: DASH01 (SUPABASE)
+        // =========================================================================
+        async function initDASH01() {
+            const { data: deals } = await sb.from('deals').select('*').order('created_at', { ascending: false });
+            const { data: payments } = await sb.from('payments').select('*');
+            cachedDeals = deals || [];
+
+            let totalInvest = 0, totalSales = 0, totalProfit = 0;
+            cachedDeals.forEach(d => {
+                totalInvest += Number(d.total_buy_cost || 0);
+                totalSales += Number(d.sell_base_total || 0);
+                totalProfit += Number(d.net_profit || 0);
+            });
+            let vendorPaid = (payments || []).filter(p => p.type === 'VENDOR_PAID').reduce((s, p) => s + Number(p.amount), 0);
+            let clientRec = (payments || []).filter(p => p.type === 'CLIENT_RECEIVED').reduce((s, p) => s + Number(p.amount), 0);
+
+            document.getElementById('kpi-cards').innerHTML = `
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+                    <div class="text-xs font-bold text-blue-600 uppercase">Total Investment</div>
+                    <div class="text-xl font-extrabold text-slate-800 mt-1">${formatINR(totalInvest)}</div>
+                    <div class="text-xs text-slate-500 mt-1">Paid Vendors: ${formatINR(vendorPaid)}</div>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 p-4 rounded-xl">
+                    <div class="text-xs font-bold text-purple-600 uppercase">Client Billing (Base)</div>
+                    <div class="text-xl font-extrabold text-slate-800 mt-1">${formatINR(totalSales)}</div>
+                    <div class="text-xs text-slate-500 mt-1">Received: ${formatINR(clientRec)}</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                    <div class="text-xs font-bold text-emerald-600 uppercase">Net Realized Profit</div>
+                    <div class="text-xl font-extrabold text-emerald-700 mt-1">${formatINR(totalProfit)}</div>
+                    <div class="text-xs text-emerald-600 mt-1">Margin: ${totalSales > 0 ? ((totalProfit/totalSales)*100).toFixed(1) : 0}%</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                    <div class="text-xs font-bold text-amber-600 uppercase">Cloud Deals</div>
+                    <div class="text-xl font-extrabold text-slate-800 mt-1">${cachedDeals.length}</div>
+                    <div class="text-xs text-slate-500 mt-1">Synced Live</div>
+                </div>
+            `;
+
+            const tbody = document.getElementById('dash-deals-body');
+            if (cachedDeals.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No deals found in cloud. Click "New Deal / Costing".</td></tr>`;
+            } else {
+                tbody.innerHTML = cachedDeals.map(d => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-blue-600">${d.deal_code}<br><span class="text-xs text-slate-400 font-normal">PO: ${d.client_po || 'N/A'}</span></td>
+                        <td class="p-3 font-medium">${d.client_name}</td>
+                        <td class="p-3">${d.vendor_name} <span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${d.buy_gst_mode === 'WITH_GST' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${d.buy_gst_mode}</span></td>
+                        <td class="p-3 text-right font-mono">${formatINR(d.total_buy_cost)}</td>
+                        <td class="p-3 text-right font-mono">${formatINR(d.sell_base_total)}</td>
+                        <td class="p-3 text-right font-mono font-bold ${d.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(d.net_profit)}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="localStorage.setItem('selected_deal_code','${d.deal_code}'); loadModule('QUO01')" class="bg-slate-800 text-white px-2.5 py-1 rounded text-xs hover:bg-slate-700">Quote/PI/Inv</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // =========================================================================
+        // MODULE 2: CLI01 (SUPABASE)
+        // =========================================================================
+        async function renderParties() {
+            const { data } = await sb.from('parties').select('*').order('created_at', { ascending: false });
+            cachedParties = data || [];
+            document.getElementById('party-list').innerHTML = cachedParties.map(p => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${p.type==='CLIENT' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">${p.type}</span></td>
+                    <td class="p-3 font-bold">${p.name}<br><span class="text-xs text-slate-400 font-normal">${p.contact || ''}</span></td>
+                    <td class="p-3 font-mono text-xs">${p.gst || 'Unregistered'}</td>
+                    <td class="p-3 text-xs text-slate-600">${p.addr || ''}</td>
+                    <td class="p-3"><button onclick="deleteParty('${p.id}')" class="text-rose-500 hover:text-rose-700"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No parties added yet.</td></tr>`;
+        }
+        async function saveParty(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-party');
+            btn.innerText = 'Saving...'; btn.disabled = true;
+            await sb.from('parties').insert([{
+                type: document.getElementById('p-type').value,
+                name: document.getElementById('p-name').value,
+                gst: document.getElementById('p-gst').value.toUpperCase(),
+                addr: document.getElementById('p-addr').value,
+                contact: document.getElementById('p-contact').value
+            }]);
+            e.target.reset();
+            btn.innerText = 'Save to Cloud'; btn.disabled = false;
+            renderParties();
+        }
+        async function deleteParty(id) {
+            if(confirm('Delete this party?')) {
+                await sb.from('parties').delete().eq('id', id);
+                renderParties();
+            }
+        }
+
+        // =========================================================================
+        // MODULE 3: DEAL01 (SUPABASE)
+        // =========================================================================
+        let activeDealCode = '';
+        async function initDEAL01() {
+            activeDealCode = 'DEAL-' + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('deal-code-badge').innerText = activeDealCode;
+            const { data: parties } = await sb.from('parties').select('*');
+            const clients = (parties || []).filter(p => p.type === 'CLIENT');
+            const vendors = (parties || []).filter(p => p.type === 'VENDOR');
+            document.getElementById('d-client').innerHTML = clients.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || `<option value="IOCL">IOCL (Add in CLI01)</option>`;
+            document.getElementById('d-vendor').innerHTML = vendors.map(v => `<option value="${v.name}">${v.name}</option>`).join('') || `<option value="Local Supplier">Local Supplier</option>`;
+            addDealRow();
+        }
+        function addDealRow() {
+            const tbody = document.getElementById('deal-items-body');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="p-2"><input type="text" placeholder="Material Description & HSN" class="w-full p-1.5 border rounded item-desc"></td>
+                <td class="p-2"><input type="number" value="1" min="1" oninput="recalcDeal()" class="w-full p-1.5 border rounded text-right item-qty"></td>
+                <td class="p-2"><input type="number" value="1000" oninput="recalcDeal(this, 'buy')" class="w-full p-1.5 border rounded text-right item-buy"></td>
+                <td class="p-2">
+                    <select onchange="recalcDeal()" class="w-full p-1.5 border rounded item-gst">
+                        <option value="18">18%</option><option value="12">12%</option><option value="5">5%</option><option value="28">28%</option><option value="0">0%</option>
+                    </select>
+                </td>
+                <td class="p-2 bg-emerald-50"><input type="number" value="20" oninput="recalcDeal(this, 'margin')" class="w-full p-1.5 border border-emerald-300 rounded text-right font-bold item-margin"></td>
+                <td class="p-2 bg-emerald-50"><input type="number" value="1200" oninput="recalcDeal(this, 'sell')" class="w-full p-1.5 border border-emerald-300 rounded text-right font-bold item-sell"></td>
+                <td class="p-2 text-right font-mono font-bold text-emerald-700 item-profit">₹200.00</td>
+                <td class="p-2 text-center"><button onclick="this.closest('tr').remove(); recalcDeal();" class="text-rose-500"><i class="fas fa-times"></i></button></td>
+            `;
+            tbody.appendChild(tr);
+            recalcDeal();
+        }
+        function recalcDeal(el = null, trigger = '') {
+            const buyMode = document.getElementById('d-buy-mode').value;
+            const extraCost = Number(document.getElementById('d-extra-cost').value || 0);
+            let totalVendorCash = 0, totalItc = 0, totalEffectiveBuy = 0, totalSellBase = 0, totalSellGst = 0;
+
+            document.querySelectorAll('#deal-items-body tr').forEach(tr => {
+                const qty = Number(tr.querySelector('.item-qty').value || 0);
+                const buyRate = Number(tr.querySelector('.item-buy').value || 0);
+                const gstPct = Number(tr.querySelector('.item-gst').value || 0);
+                const marginInput = tr.querySelector('.item-margin');
+                const sellInput = tr.querySelector('.item-sell');
+
+                if (trigger === 'margin' || trigger === 'buy') {
+                    sellInput.value = (buyRate * (1 + Number(marginInput.value || 0) / 100)).toFixed(2);
+                } else if (trigger === 'sell') {
+                    const s = Number(sellInput.value || 0);
+                    marginInput.value = buyRate > 0 ? (((s - buyRate) / buyRate) * 100).toFixed(2) : 0;
+                }
+
+                const sellRate = Number(sellInput.value || 0);
+                const rowBuyBase = qty * buyRate;
+                const rowBuyGst = buyMode === 'WITH_GST' ? (rowBuyBase * gstPct / 100) : 0;
+                const rowSellBase = qty * sellRate;
+                const rowSellGst = rowSellBase * gstPct / 100;
+                tr.querySelector('.item-profit').innerText = formatINR(rowSellBase - rowBuyBase);
+
+                totalVendorCash += (rowBuyBase + rowBuyGst);
+                totalItc += rowBuyGst;
+                totalEffectiveBuy += rowBuyBase;
+                totalSellBase += rowSellBase;
+                totalSellGst += rowSellGst;
+            });
+
+            totalEffectiveBuy += extraCost;
+            totalVendorCash += extraCost;
+            const netProfit = totalSellBase - totalEffectiveBuy;
+
+            document.getElementById('sum-vendor-cash').innerText = formatINR(totalVendorCash);
+            document.getElementById('sum-itc-note').innerText = buyMode === 'WITH_GST' ? `Includes ${formatINR(totalItc)} GST ITC` : `No GST Paid to Vendor (0 ITC)`;
+            document.getElementById('sum-effective-cost').innerText = formatINR(totalEffectiveBuy);
+            document.getElementById('sum-client-gross').innerText = formatINR(totalSellBase + totalSellGst);
+            document.getElementById('sum-client-base').innerText = `Base: ${formatINR(totalSellBase)} + GST: ${formatINR(totalSellGst)}`;
+            document.getElementById('sum-net-profit').innerText = formatINR(netProfit);
+            document.getElementById('sum-profit-pct').innerText = `Net Margin: ${totalSellBase > 0 ? ((netProfit / totalSellBase) * 100).toFixed(1) : 0}%`;
+
+            window.currentDealSnapshot = {
+                deal_code: activeDealCode,
+                client_name: document.getElementById('d-client').value,
+                client_po: document.getElementById('d-po').value,
+                vendor_name: document.getElementById('d-vendor').value,
+                buy_gst_mode: buyMode, extra_cost: extraCost,
+                vendor_cash_outflow: totalVendorCash, total_buy_cost: totalEffectiveBuy,
+                sell_base_total: totalSellBase, sell_gst_total: totalSellGst,
+                sell_gross_total: totalSellBase + totalSellGst, net_profit: netProfit,
+                items: Array.from(document.querySelectorAll('#deal-items-body tr')).map(tr => ({
+                    desc: tr.querySelector('.item-desc').value || 'Material Item',
+                    qty: Number(tr.querySelector('.item-qty').value),
+                    buyRate: Number(tr.querySelector('.item-buy').value),
+                    gstPct: Number(tr.querySelector('.item-gst').value),
+                    sellRate: Number(tr.querySelector('.item-sell').value)
+                }))
+            };
+        }
+        async function saveDeal() {
+            const btn = document.getElementById('btn-save-deal');
+            btn.innerText = 'Saving to Cloud...'; btn.disabled = true;
+            const { error } = await sb.from('deals').insert([window.currentDealSnapshot]);
+            if (error) { alert('Error: ' + error.message); btn.disabled = false; return; }
+            localStorage.setItem('selected_deal_code', window.currentDealSnapshot.deal_code);
+            loadModule('QUO01');
+        }
+
+        // =========================================================================
+        // MODULE 4: QUO01 (SUPABASE)
+        // =========================================================================
+        async function initQUO01() {
+            const { data: deals } = await sb.from('deals').select('*').order('created_at', { ascending: false });
+            const { data: parties } = await sb.from('parties').select('*');
+            cachedDeals = deals || [];
+            cachedParties = parties || [];
+
+            const sel = document.getElementById('q-deal-select');
+            const savedCode = localStorage.getItem('selected_deal_code');
+            if (cachedDeals.length === 0) {
+                document.getElementById('printable-doc').innerHTML = `<div class="text-center py-12 text-slate-400">Pehle <b>DEAL01</b> mein jakar ek Deal banayein.</div>`;
+                return;
+            }
+            sel.innerHTML = cachedDeals.map(d => `<option value="${d.deal_code}" ${d.deal_code === savedCode ? 'selected' : ''}>${d.deal_code} - ${d.client_name} (${d.client_po || 'No PO'})</option>`).join('');
+            renderDocument();
+        }
+        function renderDocument() {
+            const sel = document.getElementById('q-deal-select');
+            const deal = cachedDeals.find(d => d.deal_code === sel.value) || cachedDeals[0];
+            const docType = document.getElementById('q-doc-type').value;
+            const docNo = document.getElementById('q-doc-no').value;
+            const clientObj = cachedParties.find(p => p.name === deal.client_name) || { addr: 'Client Site Address', gst: 'N/A' };
+
+            let rowsHtml = '', subTotal = 0, gstTotal = 0;
+            (deal.items || []).forEach((it, i) => {
+                const amt = it.qty * it.sellRate;
+                const gst = amt * it.gstPct / 100;
+                subTotal += amt; gstTotal += gst;
+                rowsHtml += `
+                    <tr class="border-b">
+                        <td class="p-2.5 text-center">${i + 1}</td>
+                        <td class="p-2.5 font-medium">${it.desc}</td>
+                        <td class="p-2.5 text-center">${it.qty}</td>
+                        <td class="p-2.5 text-right font-mono">${Number(it.sellRate).toFixed(2)}</td>
+                        <td class="p-2.5 text-center">${it.gstPct}%</td>
+                        <td class="p-2.5 text-right font-mono font-bold">${(amt + gst).toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('printable-doc').innerHTML = `
+                <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-900">AUTOTECH SOLUTION</h1>
+                        <p class="text-xs text-slate-600 mt-1">Industrial Automation & Material Suppliers</p>
+                        <p class="text-xs text-slate-600">GSTIN: 06AAACA1234F1Z5 | Email: sales@autotechsolution.in</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="bg-slate-900 text-white px-4 py-1.5 text-sm font-extrabold tracking-wider uppercase rounded">${docType}</span>
+                        <p class="text-xs font-mono font-bold mt-2">Doc No: ${docNo}</p>
+                        <p class="text-xs text-slate-600">Date: ${new Date().toLocaleDateString('en-IN')}</p>
+                        <p class="text-xs text-slate-600">Ref PO: ${deal.client_po || 'As per discussion'}</p>
+                    </div>
+                </div>
+                <div class="my-5 bg-slate-50 p-4 rounded border">
+                    <div class="text-xs font-bold text-slate-500 uppercase">To (Billed & Shipped To):</div>
+                    <div class="font-bold text-base mt-1">${deal.client_name}</div>
+                    <div class="text-xs text-slate-600">${clientObj.addr}</div>
+                    <div class="text-xs font-mono mt-1">GSTIN: ${clientObj.gst || 'N/A'}</div>
+                </div>
+                <table class="w-full text-xs border border-slate-300">
+                    <thead class="bg-slate-800 text-white">
+                        <tr>
+                            <th class="p-2.5 w-10">#</th>
+                            <th class="p-2.5 text-left">Item Description & HSN</th>
+                            <th class="p-2.5 w-16">Qty</th>
+                            <th class="p-2.5 text-right w-28">Unit Rate (₹)</th>
+                            <th class="p-2.5 w-16">GST</th>
+                            <th class="p-2.5 text-right w-32">Total (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                <div class="flex justify-end mt-4">
+                    <div class="w-72 space-y-1.5 text-xs">
+                        <div class="flex justify-between"><span>Taxable Amount:</span><span class="font-mono font-bold">${formatINR(subTotal)}</span></div>
+                        <div class="flex justify-between"><span>Total GST:</span><span class="font-mono">${formatINR(gstTotal)}</span></div>
+                        <div class="flex justify-between text-sm font-extrabold border-t-2 border-slate-800 pt-2 text-slate-900">
+                            <span>Grand Total:</span><span>${formatINR(subTotal + gstTotal)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-10 pt-4 border-t flex justify-between items-end text-xs text-slate-600">
+                    <div>
+                        <p class="font-bold text-slate-800">Terms & Conditions:</p>
+                        <p>1. Goods once sold will not be taken back.</p>
+                        <p>2. Subject to local jurisdiction.</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-slate-800 mb-8">For AutoTech Solution</p>
+                        <p class="border-t border-slate-400 pt-1">Authorized Signatory</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // MODULE 5: PAY01 (SUPABASE DB + STORAGE BUCKET FOR PDF/IMAGES)
+        // =========================================================================
+        async function initPAY01() {
+            const { data: deals } = await sb.from('deals').select('deal_code, client_name, vendor_name');
+            document.getElementById('pay-deal').innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} (${d.client_name} / ${d.vendor_name})</option>`).join('') || `<option value="GENERAL">General Account</option>`;
+            document.getElementById('pay-date').valueAsDate = new Date();
+            renderPayments();
+        }
+        async function savePayment(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-pay');
+            btn.innerText = 'Uploading & Saving...'; btn.disabled = true;
+
+            let proofUrl = null;
+            const fileInput = document.getElementById('pay-proof');
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+                const { error: uploadError } = await sb.storage.from('erp-proofs').upload(fileName, file);
+                if (!uploadError) {
+                    const { data: urlData } = sb.storage.from('erp-proofs').getPublicUrl(fileName);
+                    proofUrl = urlData.publicUrl;
+                } else {
+                    alert('File upload warning: ' + uploadError.message);
+                }
+            }
+
+            await sb.from('payments').insert([{
+                deal_code: document.getElementById('pay-deal').value,
+                type: document.getElementById('pay-type').value,
+                stage: document.getElementById('pay-stage').value,
+                amount: document.getElementById('pay-amount').value,
+                pay_date: document.getElementById('pay-date').value,
+                utr: document.getElementById('pay-utr').value,
+                proof_url: proofUrl
+            }]);
+
+            e.target.reset();
+            btn.innerText = 'Upload & Save Record'; btn.disabled = false;
+            renderPayments();
+        }
+        async function renderPayments() {
+            const { data: list } = await sb.from('payments').select('*').order('created_at', { ascending: false });
+            document.getElementById('pay-list').innerHTML = (list || []).map(p => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold">${p.pay_date}<br><span class="text-blue-600 font-normal">${p.deal_code}</span></td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded font-bold ${p.type==='VENDOR_PAID' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${p.type==='VENDOR_PAID' ? 'Vendor Paid' : 'Client Recd'}</span>
+                        <span class="ml-1 text-slate-500">(${p.stage})</span>
+                    </td>
+                    <td class="p-3 font-mono">${p.utr || '-'}</td>
+                    <td class="p-3 text-right font-mono font-bold text-sm">${formatINR(p.amount)}</td>
+                    <td class="p-3 text-center">
+                        ${p.proof_url ? `<a href="${p.proof_url}" target="_blank" class="bg-blue-100 text-blue-700 px-2.5 py-1 rounded font-bold hover:bg-blue-200"><i class="fas fa-external-link-alt mr-1"></i>Open File</a>` : '<span class="text-slate-400">No File</span>'}
+                    </td>
+                </tr>
+            `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No payment records yet.</td></tr>`;
+        }
+
+        // =========================================================================
+        // MODULE 6: LOG01 (SUPABASE)
+        // =========================================================================
+        async function initLOG01() {
+            const { data: deals } = await sb.from('deals').select('deal_code, client_name');
+            document.getElementById('log-deal').innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} - ${d.client_name}</option>`).join('');
+            renderLogs();
+        }
+        async function saveLogistics(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-log');
+            btn.innerText = 'Saving...'; btn.disabled = true;
+
+            await sb.from('logistics').insert([{
+                deal_code: document.getElementById('log-deal').value,
+                buy_date: document.getElementById('log-buy-date').value || null,
+                vendor_bill: document.getElementById('log-v-bill').value,
+                sell_date: document.getElementById('log-sell-date').value || null,
+                transporter: document.getElementById('log-transporter').value,
+                docket_no: document.getElementById('log-docket').value,
+                remarks: document.getElementById('log-remarks').value
+            }]);
+
+            e.target.reset();
+            btn.innerText = 'Save to Cloud'; btn.disabled = false;
+            renderLogs();
+        }
+        async function renderLogs() {
+            const { data: list } = await sb.from('logistics').select('*').order('created_at', { ascending: false });
+            document.getElementById('log-list').innerHTML = (list || []).map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-blue-600">${l.deal_code}</td>
+                    <td class="p-3">${l.buy_date || '-'} <br><span class="text-slate-400">Bill: ${l.vendor_bill || '-'}</span></td>
+                    <td class="p-3 font-semibold text-emerald-700">${l.sell_date || '-'}</td>
+                    <td class="p-3 font-mono">${l.transporter || '-'} <br><span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">${l.docket_no || '-'}</span></td>
+                    <td class="p-3 text-slate-600">${l.remarks || '-'}</td>
+                </tr>
+            `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No dispatch or docket entries yet.</td></tr>`;
+        }
+    </script>
+</body>
+</html>
