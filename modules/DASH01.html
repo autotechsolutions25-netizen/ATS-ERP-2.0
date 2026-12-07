@@ -1,0 +1,93 @@
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-slate-800">Business & Profit Overview</h2>
+        <button onclick="loadModule('DEAL01')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 shadow">
+            <i class="fas fa-plus mr-1"></i> New Deal / Costing
+        </button>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="kpi-cards"></div>
+
+    <!-- Recent Deals Table -->
+    <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-700">
+            Recent Deals & Profit Margin Summary
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                    <tr>
+                        <th class="p-3">Deal ID / PO Ref</th>
+                        <th class="p-3">Client</th>
+                        <th class="p-3">Vendor (Buy Type)</th>
+                        <th class="p-3 text-right">Total Investment</th>
+                        <th class="p-3 text-right">Client Quote (Ex-GST)</th>
+                        <th class="p-3 text-right">Net Profit</th>
+                        <th class="p-3 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="dash-deals-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const deals = ERP.get('at_deals');
+        const payments = ERP.get('at_payments');
+
+        let totalInvest = 0, totalSales = 0, totalProfit = 0;
+        deals.forEach(d => {
+            totalInvest += Number(d.totalBuyCost || 0);
+            totalSales += Number(d.sellBaseTotal || 0);
+            totalProfit += Number(d.netProfit || 0);
+        });
+
+        let vendorPaid = payments.filter(p => p.type === 'VENDOR_PAID').reduce((s, p) => s + Number(p.amount), 0);
+        let clientRec = payments.filter(p => p.type === 'CLIENT_RECEIVED').reduce((s, p) => s + Number(p.amount), 0);
+
+        document.getElementById('kpi-cards').innerHTML = `
+            <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+                <div class="text-xs font-bold text-blue-600 uppercase">Total Investment (Cost)</div>
+                <div class="text-2xl font-extrabold text-slate-800 mt-1">${ERP.formatINR(totalInvest)}</div>
+                <div class="text-xs text-slate-500 mt-1">Paid to Vendors: ${ERP.formatINR(vendorPaid)}</div>
+            </div>
+            <div class="bg-purple-50 border border-purple-200 p-4 rounded-xl">
+                <div class="text-xs font-bold text-purple-600 uppercase">Total Client Billing (Base)</div>
+                <div class="text-2xl font-extrabold text-slate-800 mt-1">${ERP.formatINR(totalSales)}</div>
+                <div class="text-xs text-slate-500 mt-1">Received: ${ERP.formatINR(clientRec)}</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                <div class="text-xs font-bold text-emerald-600 uppercase">Net Realized Profit</div>
+                <div class="text-2xl font-extrabold text-emerald-700 mt-1">${ERP.formatINR(totalProfit)}</div>
+                <div class="text-xs text-emerald-600 mt-1">Margin: ${totalSales > 0 ? ((totalProfit/totalSales)*100).toFixed(1) : 0}%</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                <div class="text-xs font-bold text-amber-600 uppercase">Active Deals / POs</div>
+                <div class="text-2xl font-extrabold text-slate-800 mt-1">${deals.length}</div>
+                <div class="text-xs text-slate-500 mt-1">Ready for Quote/PI/Inv</div>
+            </div>
+        `;
+
+        const tbody = document.getElementById('dash-deals-body');
+        if (deals.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No Deal Available. Click on "New Deal / Costing" </td></tr>`;
+        } else {
+            tbody.innerHTML = deals.map(d => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-blue-600">${d.dealId}<br><span class="text-xs text-slate-400 font-normal">PO: ${d.clientPo || 'N/A'}</span></td>
+                    <td class="p-3 font-medium">${d.clientName}</td>
+                    <td class="p-3">${d.vendorName} <span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${d.buyGstMode === 'WITH_GST' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${d.buyGstMode}</span></td>
+                    <td class="p-3 text-right font-mono">${ERP.formatINR(d.totalBuyCost)}</td>
+                    <td class="p-3 text-right font-mono">${ERP.formatINR(d.sellBaseTotal)}</td>
+                    <td class="p-3 text-right font-mono font-bold ${d.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${ERP.formatINR(d.netProfit)}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="localStorage.setItem('selected_deal_id','${d.dealId}'); loadModule('QUO01')" class="bg-slate-800 text-white px-2.5 py-1 rounded text-xs hover:bg-slate-700">Make Quote/PI/Inv</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    })();
+</script>
