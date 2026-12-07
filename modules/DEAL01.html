@@ -1,0 +1,212 @@
+<div class="space-y-6">
+    <div class="flex justify-between items-center border-b pb-3">
+        <div>
+            <h2 class="text-xl font-bold text-slate-800">Deal Costing & Profit Margin Engine</h2>
+            <p class="text-xs text-slate-500">Vendor Purchase (GST / Non-GST) vs Client Quote & Net Profit Calculator</p>
+        </div>
+        <span id="deal-code-badge" class="bg-blue-100 text-blue-800 font-mono font-bold px-3 py-1 rounded-lg text-sm"></span>
+    </div>
+
+    <!-- Top Info -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border">
+        <div>
+            <label class="block text-xs font-bold text-slate-600">Select Client (e.g. IOCL)</label>
+            <select id="d-client" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm"></select>
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-600">Client PO / Enquiry No.</label>
+            <input type="text" id="d-po" placeholder="IOCL/PO/2026/889" class="w-full mt-1 p-2 border rounded-lg text-sm">
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-600">Select Third-Party Vendor</label>
+            <select id="d-vendor" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm"></select>
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-600">Vendor Billing Mode</label>
+            <select id="d-buy-mode" onchange="recalcDeal()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-bold text-blue-700">
+                <option value="WITH_GST">With GST (ITC Available)</option>
+                <option value="WITHOUT_GST">Without GST (Kachcha / Unregistered)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Line Items Table -->
+    <div class="border rounded-xl overflow-hidden">
+        <table class="w-full text-left text-xs">
+            <thead class="bg-slate-800 text-white uppercase">
+                <tr>
+                    <th class="p-2.5">Material Description & HSN</th>
+                    <th class="p-2.5 w-20">Qty</th>
+                    <th class="p-2.5 w-28">Vendor Rate</th>
+                    <th class="p-2.5 w-20">GST %</th>
+                    <th class="p-2.5 w-28 bg-emerald-900">Your Margin %</th>
+                    <th class="p-2.5 w-28 bg-emerald-900">Client Rate (Ex-GST)</th>
+                    <th class="p-2.5 text-right">Net Profit</th>
+                    <th class="p-2.5 w-10"></th>
+                </tr>
+            </thead>
+            <tbody id="deal-items-body" class="divide-y"></tbody>
+        </table>
+        <div class="p-3 bg-slate-50 border-t flex justify-between">
+            <button type="button" onclick="addDealRow()" class="bg-slate-700 text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-slate-800">
+                <i class="fas fa-plus mr-1"></i> Add Material Item
+            </button>
+            <div class="flex items-center space-x-2 text-xs">
+                <span class="font-bold text-slate-600">Extra Freight / Misc Cost (₹):</span>
+                <input type="number" id="d-extra-cost" value="0" oninput="recalcDeal()" class="w-28 p-1.5 border rounded text-right font-mono">
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Profit & Investment Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-bold text-amber-700">Vendor Outflow (Cash Needed)</div>
+            <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-vendor-cash">₹0.00</div>
+            <div class="text-[11px] text-slate-500" id="sum-itc-note">Includes ₹0.00 GST ITC</div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-100 border border-slate-300">
+            <div class="text-xs font-bold text-slate-600">Your Effective Investment</div>
+            <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-effective-cost">₹0.00</div>
+            <div class="text-[11px] text-slate-500">Base Cost + Extra Freight</div>
+        </div>
+        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="text-xs font-bold text-blue-700">Client Invoice Total (With GST)</div>
+            <div class="text-xl font-extrabold text-blue-900 mt-1" id="sum-client-gross">₹0.00</div>
+            <div class="text-[11px] text-blue-600" id="sum-client-base">Base: ₹0.00 + GST</div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-600 text-white shadow-lg">
+            <div class="text-xs font-bold uppercase opacity-90">Your Net Pure Profit</div>
+            <div class="text-2xl font-extrabold mt-1" id="sum-net-profit">₹0.00</div>
+            <div class="text-xs opacity-90" id="sum-profit-pct">Profit Margin: 0%</div>
+        </div>
+    </div>
+
+    <div class="flex justify-end space-x-3">
+        <button onclick="saveDeal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold shadow-md">
+            <i class="fas fa-save mr-2"></i> Save Deal & Proceed to Quotation/PI
+        </button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const dealId = 'DEAL-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('deal-code-badge').innerText = dealId;
+
+        const parties = ERP.get('at_parties');
+        const clients = parties.filter(p => p.type === 'CLIENT');
+        const vendors = parties.filter(p => p.type === 'VENDOR');
+
+        document.getElementById('d-client').innerHTML = clients.map(c => `<option value="${c.name}">${c.name}</option>`).join('') || `<option value="IOCL (Default)">IOCL (Add in CLI01)</option>`;
+        document.getElementById('d-vendor').innerHTML = vendors.map(v => `<option value="${v.name}">${v.name}</option>`).join('') || `<option value="Local Supplier">Local Supplier</option>`;
+
+        window.addDealRow = function() {
+            const tbody = document.getElementById('deal-items-body');
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="p-2"><input type="text" placeholder="e.g. Industrial Valve 2-inch (HSN 8481)" class="w-full p-1.5 border rounded item-desc"></td>
+                <td class="p-2"><input type="number" value="1" min="1" oninput="recalcDeal()" class="w-full p-1.5 border rounded text-right item-qty"></td>
+                <td class="p-2"><input type="number" value="1000" oninput="recalcDeal(this, 'buy')" class="w-full p-1.5 border rounded text-right item-buy"></td>
+                <td class="p-2">
+                    <select onchange="recalcDeal()" class="w-full p-1.5 border rounded item-gst">
+                        <option value="18">18%</option>
+                        <option value="12">12%</option>
+                        <option value="5">5%</option>
+                        <option value="28">28%</option>
+                        <option value="0">0%</option>
+                    </select>
+                </td>
+                <td class="p-2 bg-emerald-50"><input type="number" value="20" oninput="recalcDeal(this, 'margin')" class="w-full p-1.5 border border-emerald-300 rounded text-right font-bold item-margin"></td>
+                <td class="p-2 bg-emerald-50"><input type="number" value="1200" oninput="recalcDeal(this, 'sell')" class="w-full p-1.5 border border-emerald-300 rounded text-right font-bold item-sell"></td>
+                <td class="p-2 text-right font-mono font-bold text-emerald-700 item-profit">₹200.00</td>
+                <td class="p-2 text-center"><button onclick="this.closest('tr').remove(); recalcDeal();" class="text-rose-500"><i class="fas fa-times"></i></button></td>
+            `;
+            tbody.appendChild(tr);
+            recalcDeal();
+        };
+
+        window.recalcDeal = function(el = null, trigger = '') {
+            const buyMode = document.getElementById('d-buy-mode').value;
+            const extraCost = Number(document.getElementById('d-extra-cost').value || 0);
+            let totalVendorCash = 0, totalItc = 0, totalEffectiveBuy = 0, totalSellBase = 0, totalSellGst = 0;
+
+            document.querySelectorAll('#deal-items-body tr').forEach(tr => {
+                const qty = Number(tr.querySelector('.item-qty').value || 0);
+                const buyRate = Number(tr.querySelector('.item-buy').value || 0);
+                const gstPct = Number(tr.querySelector('.item-gst').value || 0);
+                const marginInput = tr.querySelector('.item-margin');
+                const sellInput = tr.querySelector('.item-sell');
+
+                if (trigger === 'margin' || trigger === 'buy') {
+                    const m = Number(marginInput.value || 0);
+                    sellInput.value = (buyRate * (1 + m / 100)).toFixed(2);
+                } else if (trigger === 'sell') {
+                    const s = Number(sellInput.value || 0);
+                    marginInput.value = buyRate > 0 ? (((s - buyRate) / buyRate) * 100).toFixed(2) : 0;
+                }
+
+                const sellRate = Number(sellInput.value || 0);
+                const rowBuyBase = qty * buyRate;
+                const rowBuyGst = buyMode === 'WITH_GST' ? (rowBuyBase * gstPct / 100) : 0;
+                const rowSellBase = qty * sellRate;
+                const rowSellGst = rowSellBase * gstPct / 100;
+                const rowProfit = rowSellBase - rowBuyBase;
+
+                tr.querySelector('.item-profit').innerText = ERP.formatINR(rowProfit);
+
+                totalVendorCash += (rowBuyBase + rowBuyGst);
+                totalItc += rowBuyGst;
+                totalEffectiveBuy += rowBuyBase;
+                totalSellBase += rowSellBase;
+                totalSellGst += rowSellGst;
+            });
+
+            totalEffectiveBuy += extraCost;
+            totalVendorCash += extraCost;
+            const netProfit = totalSellBase - totalEffectiveBuy;
+
+            document.getElementById('sum-vendor-cash').innerText = ERP.formatINR(totalVendorCash);
+            document.getElementById('sum-itc-note').innerText = buyMode === 'WITH_GST' ? `Includes ${ERP.formatINR(totalItc)} GST ITC` : `No GST Paid to Vendor (0 ITC)`;
+            document.getElementById('sum-effective-cost').innerText = ERP.formatINR(totalEffectiveBuy);
+            document.getElementById('sum-client-gross').innerText = ERP.formatINR(totalSellBase + totalSellGst);
+            document.getElementById('sum-client-base').innerText = `Base: ${ERP.formatINR(totalSellBase)} + GST: ${ERP.formatINR(totalSellGst)}`;
+            document.getElementById('sum-net-profit').innerText = ERP.formatINR(netProfit);
+            document.getElementById('sum-profit-pct').innerText = `Net Margin: ${totalSellBase > 0 ? ((netProfit / totalSellBase) * 100).toFixed(1) : 0}%`;
+
+            window.currentDealSnapshot = {
+                dealId,
+                date: new Date().toISOString().slice(0, 10),
+                clientName: document.getElementById('d-client').value,
+                clientPo: document.getElementById('d-po').value,
+                vendorName: document.getElementById('d-vendor').value,
+                buyGstMode: buyMode,
+                extraCost,
+                vendorCashOutflow: totalVendorCash,
+                totalBuyCost: totalEffectiveBuy,
+                sellBaseTotal: totalSellBase,
+                sellGstTotal: totalSellGst,
+                sellGrossTotal: totalSellBase + totalSellGst,
+                netProfit,
+                items: Array.from(document.querySelectorAll('#deal-items-body tr')).map(tr => ({
+                    desc: tr.querySelector('.item-desc').value || 'Material Item',
+                    qty: Number(tr.querySelector('.item-qty').value),
+                    buyRate: Number(tr.querySelector('.item-buy').value),
+                    gstPct: Number(tr.querySelector('.item-gst').value),
+                    sellRate: Number(tr.querySelector('.item-sell').value)
+                }))
+            };
+        };
+
+        window.saveDeal = function() {
+            const deals = ERP.get('at_deals');
+            deals.unshift(window.currentDealSnapshot);
+            ERP.set('at_deals', deals);
+            localStorage.setItem('selected_deal_id', window.currentDealSnapshot.dealId);
+            alert('Deal Saved! Ab aap Quotation, PI ya Tax Invoice generate kar sakte hain.');
+            loadModule('QUO01');
+        };
+
+        addDealRow();
+    })();
+</script>

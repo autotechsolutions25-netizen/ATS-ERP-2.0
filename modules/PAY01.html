@@ -1,0 +1,122 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Record Payment Form -->
+    <div class="bg-slate-50 p-5 rounded-xl border">
+        <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-money-check-alt text-emerald-600 mr-2"></i>Record Payment & Advice</h3>
+        <form onsubmit="savePayment(event)" class="space-y-3 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Link to Deal</label>
+                <select id="pay-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Transaction Type</label>
+                <select id="pay-type" class="w-full mt-1 p-2 border rounded-lg bg-white font-bold">
+                    <option value="VENDOR_PAID">Paid to Vendor (Outflow)</option>
+                    <option value="CLIENT_RECEIVED">Received from Client (Inflow)</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Payment Stage</label>
+                    <select id="pay-stage" class="w-full mt-1 p-2 border rounded-lg bg-white">
+                        <option value="ADVANCE">Advance</option>
+                        <option value="PARTIAL">Partial</option>
+                        <option value="FULL_FINAL">Full & Final</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Amount (₹)</label>
+                    <input type="number" id="pay-amount" required class="w-full mt-1 p-2 border rounded-lg font-mono">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Date</label>
+                    <input type="date" id="pay-date" required class="w-full mt-1 p-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">UTR / Cheque No.</label>
+                    <input type="text" id="pay-utr" placeholder="UTR12345678" class="w-full mt-1 p-2 border rounded-lg">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Upload Payment Advice Proof (Image/Screenshot)</label>
+                <input type="file" id="pay-proof" accept="image/*" class="w-full mt-1 text-xs border p-1.5 rounded-lg bg-white">
+            </div>
+            <button type="submit" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-bold hover:bg-emerald-700">Save Payment Record</button>
+        </form>
+    </div>
+
+    <!-- Payment Ledger & Advice Viewer -->
+    <div class="lg:col-span-2 border rounded-xl overflow-hidden">
+        <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Payment Ledger & Stored Payment Advices</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 uppercase text-slate-600">
+                    <tr>
+                        <th class="p-3">Date / Deal</th>
+                        <th class="p-3">Type & Stage</th>
+                        <th class="p-3">UTR / Ref</th>
+                        <th class="p-3 text-right">Amount</th>
+                        <th class="p-3 text-center">Advice Proof</th>
+                    </tr>
+                </thead>
+                <tbody id="pay-list" class="divide-y"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const deals = ERP.get('at_deals');
+        document.getElementById('pay-deal').innerHTML = deals.map(d => `<option value="${d.dealId}">${d.dealId} (${d.clientName} / ${d.vendorName})</option>`).join('') || `<option value="GENERAL">General Account</option>`;
+        document.getElementById('pay-date').valueAsDate = new Date();
+
+        window.savePayment = function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('pay-proof');
+            const storeRecord = (proofDataUrl) => {
+                const list = ERP.get('at_payments');
+                list.unshift({
+                    dealId: document.getElementById('pay-deal').value,
+                    type: document.getElementById('pay-type').value,
+                    stage: document.getElementById('pay-stage').value,
+                    amount: document.getElementById('pay-amount').value,
+                    date: document.getElementById('pay-date').value,
+                    utr: document.getElementById('pay-utr').value,
+                    proof: proofDataUrl
+                });
+                ERP.set('at_payments', list);
+                e.target.reset();
+                renderPayments();
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (ev) => storeRecord(ev.target.result);
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                storeRecord(null);
+            }
+        };
+
+        window.renderPayments = function() {
+            const list = ERP.get('at_payments');
+            document.getElementById('pay-list').innerHTML = list.map((p, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold">${p.date}<br><span class="text-blue-600 font-normal">${p.dealId}</span></td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded font-bold ${p.type==='VENDOR_PAID' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${p.type==='VENDOR_PAID' ? 'Vendor Paid' : 'Client Recd'}</span>
+                        <span class="ml-1 text-slate-500">(${p.stage})</span>
+                    </td>
+                    <td class="p-3 font-mono">${p.utr || '-'}</td>
+                    <td class="p-3 text-right font-mono font-bold text-sm">${ERP.formatINR(p.amount)}</td>
+                    <td class="p-3 text-center">
+                        ${p.proof ? `<a href="${p.proof}" download="Advice_${p.utr || idx}.png" class="bg-blue-100 text-blue-700 px-2.5 py-1 rounded font-bold hover:bg-blue-200"><i class="fas fa-file-image mr-1"></i>View/Save</a>` : '<span class="text-slate-400">No File</span>'}
+                    </td>
+                </tr>
+            `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No payment records yet.</td></tr>`;
+        };
+        renderPayments();
+    })();
+</script>

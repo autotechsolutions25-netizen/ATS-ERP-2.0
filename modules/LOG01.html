@@ -1,0 +1,92 @@
+<div class="space-y-6">
+    <div class="bg-slate-50 p-5 rounded-xl border">
+        <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-shipping-fast text-blue-600 mr-2"></i>Material Purchase, Sale & Docket Entry</h3>
+        <form onsubmit="saveLogistics(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Select Deal</label>
+                <select id="log-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Purchase Date (From Vendor)</label>
+                <input type="date" id="log-buy-date" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Vendor Bill / Challan No.</label>
+                <input type="text" id="log-v-bill" placeholder="VND/INV/901" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Sale / Dispatch Date (To Client)</label>
+                <input type="date" id="log-sell-date" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Transporter / Courier Name</label>
+                <input type="text" id="log-transporter" placeholder="e.g. TCI Freight / BlueDart" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Docket / LR / E-Way Bill No.</label>
+                <input type="text" id="log-docket" placeholder="LR-8849201 | EWB-112233" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-600">Delivery Status & Remarks</label>
+                <input type="text" id="log-remarks" placeholder="Delivered at IOCL Gate No. 2, POD Received" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold hover:bg-blue-700">Save Docket & Dates</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="border rounded-xl overflow-hidden">
+        <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Complete Material Movement & Docket Log</div>
+        <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 uppercase text-slate-600">
+                <tr>
+                    <th class="p-3">Deal ID</th>
+                    <th class="p-3">Purchased On (Vendor Bill)</th>
+                    <th class="p-3">Sold/Dispatched On</th>
+                    <th class="p-3">Transporter & Docket/LR</th>
+                    <th class="p-3">Remarks / POD Status</th>
+                </tr>
+            </thead>
+            <tbody id="log-list" class="divide-y"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const deals = ERP.get('at_deals');
+        document.getElementById('log-deal').innerHTML = deals.map(d => `<option value="${d.dealId}">${d.dealId} - ${d.clientName}</option>`).join('');
+
+        window.saveLogistics = function(e) {
+            e.preventDefault();
+            const list = ERP.get('at_logistics');
+            list.unshift({
+                dealId: document.getElementById('log-deal').value,
+                buyDate: document.getElementById('log-buy-date').value,
+                vBill: document.getElementById('log-v-bill').value,
+                sellDate: document.getElementById('log-sell-date').value,
+                transporter: document.getElementById('log-transporter').value,
+                docket: document.getElementById('log-docket').value,
+                remarks: document.getElementById('log-remarks').value
+            });
+            ERP.set('at_logistics', list);
+            e.target.reset();
+            renderLogs();
+        };
+
+        window.renderLogs = function() {
+            const list = ERP.get('at_logistics');
+            document.getElementById('log-list').innerHTML = list.map(l => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-bold text-blue-600">${l.dealId}</td>
+                    <td class="p-3">${l.buyDate || '-'} <br><span class="text-slate-400">Bill: ${l.vBill || '-'}</span></td>
+                    <td class="p-3 font-semibold text-emerald-700">${l.sellDate || '-'}</td>
+                    <td class="p-3 font-mono">${l.transporter} <br><span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">${l.docket}</span></td>
+                    <td class="p-3 text-slate-600">${l.remarks}</td>
+                </tr>
+            `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No dispatch or docket entries yet.</td></tr>`;
+        };
+        renderLogs();
+    })();
+</script>
