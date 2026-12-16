@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoTech Solution | Cloud ERP</title>
+    <link rel="icon" href="data:,">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         .sap-header { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); }
@@ -134,7 +135,7 @@
                 </nav>
 
                 <div class="p-3 bg-slate-950 text-[11px] text-slate-500 text-center border-t border-slate-800">
-                    Supabase Cloud Sync • v3.0
+                    Supabase Cloud Sync • v3.1
                 </div>
             </aside>
 
@@ -200,8 +201,8 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-600">Party Type</label>
                         <select id="p-type" class="w-full mt-1 p-2 border rounded-lg bg-white">
-                            <option value="CLIENT">Client / Customer </option>
-                            <option value="VENDOR">Vendor / Dealer </option>
+                            <option value="CLIENT">Client / Customer</option>
+                            <option value="VENDOR">Vendor / Dealer</option>
                         </select>
                     </div>
                     <div>
@@ -493,10 +494,11 @@
 
     <script>
         // =========================================================================
-        // 1. SUPABASE CONFIGURATION (YAHAN APNI DETAILS DAALEIN)
+        // 1. SUPABASE CONFIGURATION
         // =========================================================================
         const SUPABASE_URL = 'https://tryrdgbfbwksbifbhplx.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyeXJkZ2JmYndrc2JpZmJocGx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTIxMDcsImV4cCI6MjExMjIyODEwN30.h_vPmXTSFAO3oMSMbys9yXo6lQZ6aA_CE6Khb0bmklo';
+        // YAHAN APNE PROJECT KI EXACT "Publishable key" (sb_publishable_ZZOaar...) YA LEGACY ANON KEY PASTE KAREIN:
+        const SUPABASE_ANON_KEY = 'sb_publishable_ZZOaar...eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyeXJkZ2JmYndrc2JpZmJocGx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTIxMDcsImV4cCI6MjExMjIyODEwN30.h_vPmXTSFAO3oMSMbys9yXo6lQZ6aA_CE6Khb0bmklo';
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentTCode = 'DASH01';
@@ -537,7 +539,6 @@
             const title = document.getElementById('module-title');
             const sub = document.getElementById('module-sub');
 
-            // Close mobile sidebar if open
             document.getElementById('sidebar').classList.add('-translate-x-full');
             document.getElementById('sidebar-overlay').classList.add('hidden');
 
@@ -557,6 +558,7 @@
             sub.innerText = `Cloud Module: ${tcode}`;
 
             setTimeout(async () => {
+                if (currentTCode !== tcode) return;
                 container.innerHTML = tpl.innerHTML;
                 if (tcode === 'DASH01') await initDASH01();
                 if (tcode === 'CLI01') await renderParties();
@@ -571,8 +573,18 @@
         // MODULE 1: DASH01 (SUPABASE)
         // =========================================================================
         async function initDASH01() {
-            const { data: deals } = await sb.from('deals').select('*').order('created_at', { ascending: false });
+            const { data: deals, error: dErr } = await sb.from('deals').select('*').order('created_at', { ascending: false });
             const { data: payments } = await sb.from('payments').select('*');
+            
+            const kpiEl = document.getElementById('kpi-cards');
+            const tbody = document.getElementById('dash-deals-body');
+            if (!kpiEl || !tbody) return;
+
+            if (dErr) {
+                kpiEl.innerHTML = `<div class="col-span-4 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-xs"><b>Database Error:</b> ${dErr.message} (Check API Key & SQL Grants)</div>`;
+                return;
+            }
+
             cachedDeals = deals || [];
 
             let totalInvest = 0, totalSales = 0, totalProfit = 0;
@@ -584,7 +596,7 @@
             let vendorPaid = (payments || []).filter(p => p.type === 'VENDOR_PAID').reduce((s, p) => s + Number(p.amount), 0);
             let clientRec = (payments || []).filter(p => p.type === 'CLIENT_RECEIVED').reduce((s, p) => s + Number(p.amount), 0);
 
-            document.getElementById('kpi-cards').innerHTML = `
+            kpiEl.innerHTML = `
                 <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
                     <div class="text-xs font-bold text-blue-600 uppercase">Total Investment</div>
                     <div class="text-xl font-extrabold text-slate-800 mt-1">${formatINR(totalInvest)}</div>
@@ -607,7 +619,6 @@
                 </div>
             `;
 
-            const tbody = document.getElementById('dash-deals-body');
             if (cachedDeals.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No deals found in cloud. Click "New Deal / Costing".</td></tr>`;
             } else {
@@ -631,9 +642,15 @@
         // MODULE 2: CLI01 (SUPABASE)
         // =========================================================================
         async function renderParties() {
-            const { data } = await sb.from('parties').select('*').order('created_at', { ascending: false });
+            const listEl = document.getElementById('party-list');
+            if (!listEl) return;
+            const { data, error } = await sb.from('parties').select('*').order('created_at', { ascending: false });
+            if (error) {
+                listEl.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-rose-600 font-bold">Error loading parties: ${error.message}</td></tr>`;
+                return;
+            }
             cachedParties = data || [];
-            document.getElementById('party-list').innerHTML = cachedParties.map(p => `
+            listEl.innerHTML = cachedParties.map(p => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${p.type==='CLIENT' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}">${p.type}</span></td>
                     <td class="p-3 font-bold">${p.name}<br><span class="text-xs text-slate-400 font-normal">${p.contact || ''}</span></td>
@@ -647,20 +664,25 @@
             e.preventDefault();
             const btn = document.getElementById('btn-save-party');
             btn.innerText = 'Saving...'; btn.disabled = true;
-            await sb.from('parties').insert([{
+            const { error } = await sb.from('parties').insert([{
                 type: document.getElementById('p-type').value,
                 name: document.getElementById('p-name').value,
                 gst: document.getElementById('p-gst').value.toUpperCase(),
                 addr: document.getElementById('p-addr').value,
                 contact: document.getElementById('p-contact').value
             }]);
-            e.target.reset();
             btn.innerText = 'Save to Cloud'; btn.disabled = false;
+            if (error) {
+                alert('Save Failed: ' + error.message);
+                return;
+            }
+            e.target.reset();
             renderParties();
         }
         async function deleteParty(id) {
             if(confirm('Delete this party?')) {
-                await sb.from('parties').delete().eq('id', id);
+                const { error } = await sb.from('parties').delete().eq('id', id);
+                if (error) alert('Delete Failed: ' + error.message);
                 renderParties();
             }
         }
@@ -671,7 +693,9 @@
         let activeDealCode = '';
         async function initDEAL01() {
             activeDealCode = 'DEAL-' + Math.floor(1000 + Math.random() * 9000);
-            document.getElementById('deal-code-badge').innerText = activeDealCode;
+            const badge = document.getElementById('deal-code-badge');
+            if (!badge) return;
+            badge.innerText = activeDealCode;
             const { data: parties } = await sb.from('parties').select('*');
             const clients = (parties || []).filter(p => p.type === 'CLIENT');
             const vendors = (parties || []).filter(p => p.type === 'VENDOR');
@@ -681,6 +705,7 @@
         }
         function addDealRow() {
             const tbody = document.getElementById('deal-items-body');
+            if (!tbody) return;
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td class="p-2"><input type="text" placeholder="Material Description & HSN" class="w-full p-1.5 border rounded item-desc"></td>
@@ -766,7 +791,8 @@
             const btn = document.getElementById('btn-save-deal');
             btn.innerText = 'Saving to Cloud...'; btn.disabled = true;
             const { error } = await sb.from('deals').insert([window.currentDealSnapshot]);
-            if (error) { alert('Error: ' + error.message); btn.disabled = false; return; }
+            btn.innerText = 'Save Deal & Make Quote/PI'; btn.disabled = false;
+            if (error) { alert('Error saving deal: ' + error.message); return; }
             localStorage.setItem('selected_deal_code', window.currentDealSnapshot.deal_code);
             loadModule('QUO01');
         }
@@ -781,9 +807,12 @@
             cachedParties = parties || [];
 
             const sel = document.getElementById('q-deal-select');
+            const docEl = document.getElementById('printable-doc');
+            if (!sel || !docEl) return;
+
             const savedCode = localStorage.getItem('selected_deal_code');
             if (cachedDeals.length === 0) {
-                document.getElementById('printable-doc').innerHTML = `<div class="text-center py-12 text-slate-400">Pehle <b>DEAL01</b> mein jakar ek Deal banayein.</div>`;
+                docEl.innerHTML = `<div class="text-center py-12 text-slate-400">Pehle <b>DEAL01</b> mein jakar ek Deal banayein.</div>`;
                 return;
             }
             sel.innerHTML = cachedDeals.map(d => `<option value="${d.deal_code}" ${d.deal_code === savedCode ? 'selected' : ''}>${d.deal_code} - ${d.client_name} (${d.client_po || 'No PO'})</option>`).join('');
@@ -873,8 +902,10 @@
         // MODULE 5: PAY01 (SUPABASE DB + STORAGE BUCKET FOR PDF/IMAGES)
         // =========================================================================
         async function initPAY01() {
+            const dealSel = document.getElementById('pay-deal');
+            if (!dealSel) return;
             const { data: deals } = await sb.from('deals').select('deal_code, client_name, vendor_name');
-            document.getElementById('pay-deal').innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} (${d.client_name} / ${d.vendor_name})</option>`).join('') || `<option value="GENERAL">General Account</option>`;
+            dealSel.innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} (${d.client_name} / ${d.vendor_name})</option>`).join('') || `<option value="GENERAL">General Account</option>`;
             document.getElementById('pay-date').valueAsDate = new Date();
             renderPayments();
         }
@@ -897,7 +928,7 @@
                 }
             }
 
-            await sb.from('payments').insert([{
+            const { error } = await sb.from('payments').insert([{
                 deal_code: document.getElementById('pay-deal').value,
                 type: document.getElementById('pay-type').value,
                 stage: document.getElementById('pay-stage').value,
@@ -907,13 +938,16 @@
                 proof_url: proofUrl
             }]);
 
-            e.target.reset();
             btn.innerText = 'Upload & Save Record'; btn.disabled = false;
+            if (error) { alert('Payment Save Error: ' + error.message); return; }
+            e.target.reset();
             renderPayments();
         }
         async function renderPayments() {
+            const listEl = document.getElementById('pay-list');
+            if (!listEl) return;
             const { data: list } = await sb.from('payments').select('*').order('created_at', { ascending: false });
-            document.getElementById('pay-list').innerHTML = (list || []).map(p => `
+            listEl.innerHTML = (list || []).map(p => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3 font-bold">${p.pay_date}<br><span class="text-blue-600 font-normal">${p.deal_code}</span></td>
                     <td class="p-3">
@@ -933,8 +967,10 @@
         // MODULE 6: LOG01 (SUPABASE)
         // =========================================================================
         async function initLOG01() {
+            const dealSel = document.getElementById('log-deal');
+            if (!dealSel) return;
             const { data: deals } = await sb.from('deals').select('deal_code, client_name');
-            document.getElementById('log-deal').innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} - ${d.client_name}</option>`).join('');
+            dealSel.innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} - ${d.client_name}</option>`).join('');
             renderLogs();
         }
         async function saveLogistics(e) {
@@ -942,7 +978,7 @@
             const btn = document.getElementById('btn-save-log');
             btn.innerText = 'Saving...'; btn.disabled = true;
 
-            await sb.from('logistics').insert([{
+            const { error } = await sb.from('logistics').insert([{
                 deal_code: document.getElementById('log-deal').value,
                 buy_date: document.getElementById('log-buy-date').value || null,
                 vendor_bill: document.getElementById('log-v-bill').value,
@@ -952,13 +988,16 @@
                 remarks: document.getElementById('log-remarks').value
             }]);
 
-            e.target.reset();
             btn.innerText = 'Save to Cloud'; btn.disabled = false;
+            if (error) { alert('Logistics Save Error: ' + error.message); return; }
+            e.target.reset();
             renderLogs();
         }
         async function renderLogs() {
+            const listEl = document.getElementById('log-list');
+            if (!listEl) return;
             const { data: list } = await sb.from('logistics').select('*').order('created_at', { ascending: false });
-            document.getElementById('log-list').innerHTML = (list || []).map(l => `
+            listEl.innerHTML = (list || []).map(l => `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3 font-bold text-blue-600">${l.deal_code}</td>
                     <td class="p-3">${l.buy_date || '-'} <br><span class="text-slate-400">Bill: ${l.vendor_bill || '-'}</span></td>
