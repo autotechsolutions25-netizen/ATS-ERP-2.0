@@ -6,7 +6,7 @@ let dealItemsState = [];
 let dealVendorsList = [];
 
 async function initDEAL01() {
-    activeDealCode = 'DEAL-' + Math.floor(1000 + Math.random() * 9000);
+    activeDealCode = 'ATS/2026-27/' + Math.floor(1000 + Math.random() * 9000);
     const badge = document.getElementById('deal-code-badge');
     if (!badge) return;
     badge.innerText = activeDealCode;
