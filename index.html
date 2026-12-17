@@ -109,12 +109,9 @@
                         </button>
                         <div id="sub-deals" class="pl-8 space-y-1 mt-1">
                             <a href="#" onclick="loadModule('DEAL01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Costing & Profit (DEAL01)</a>
+                            <a href="#" onclick="loadModule('HIST01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Deal History & View (HIST01)</a>
                         </div>
                     </div>
-                    <div id="sub-deals" class="pl-8 space-y-1 mt-1">
-    <a href="#" onclick="loadModule('DEAL01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Costing & Profit (DEAL01)</a>
-    <a href="#" onclick="loadModule('HIST01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Deal History & View (HIST01)</a>
-</div>
 
                     <div>
                         <button onclick="document.getElementById('sub-billing').classList.toggle('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-slate-800 transition text-left">
@@ -139,7 +136,7 @@
                 </nav>
 
                 <div class="p-3 bg-slate-950 text-[11px] text-slate-500 text-center border-t border-slate-800">
-                    Supabase Cloud Sync • v3.1
+                    Supabase Cloud Sync • v3.2
                 </div>
             </aside>
 
@@ -248,7 +245,7 @@
         </div>
     </template>
 
-   <!-- 3. DEAL01 (3-TAB UPGRADE: INVESTMENT -> DEAL -> SUMMARY) -->
+    <!-- 3. DEAL01 (3-TAB UPGRADE: INVESTMENT -> DEAL -> SUMMARY) -->
     <template id="tpl-DEAL01">
         <div class="space-y-5">
             <!-- Header -->
@@ -413,22 +410,23 @@
                     </div>
                 </div>
 
-<div class="flex flex-wrap gap-3 justify-between items-center pt-2">
-    <button type="button" onclick="switchDealTab('deal')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-xl text-sm font-bold">
-        <i class="fas fa-arrow-left mr-1"></i> Edit Deal
-    </button>
-    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
-        <button type="button" onclick="saveDeal('ONLY')" id="btn-save-only" class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
-            <i class="fas fa-save mr-1.5"></i> Save Only
-        </button>
-        <button type="button" onclick="saveDeal('PROFORMA INVOICE')" id="btn-save-pi" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
-            <i class="fas fa-file-invoice mr-1.5"></i> Save & Make PI
-        </button>
-        <button type="button" onclick="saveDeal('TAX INVOICE')" id="btn-save-inv" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
-            <i class="fas fa-file-invoice-dollar mr-1.5"></i> Save & Make Invoice
-        </button>
-    </div>
-</div>
+                <div class="flex flex-wrap gap-3 justify-between items-center pt-2">
+                    <button type="button" onclick="switchDealTab('deal')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-xl text-sm font-bold">
+                        <i class="fas fa-arrow-left mr-1"></i> Edit Deal
+                    </button>
+                    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                        <button type="button" onclick="saveDeal('ONLY')" id="btn-save-only" class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
+                            <i class="fas fa-save mr-1.5"></i> Save Only
+                        </button>
+                        <button type="button" onclick="saveDeal('PROFORMA INVOICE')" id="btn-save-pi" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
+                            <i class="fas fa-file-invoice mr-1.5"></i> Save & Make PI
+                        </button>
+                        <button type="button" onclick="saveDeal('TAX INVOICE')" id="btn-save-inv" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
+                            <i class="fas fa-file-invoice-dollar mr-1.5"></i> Save & Make Invoice
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </template>
 
@@ -591,12 +589,48 @@
         </div>
     </template>
 
+    <!-- 7. HIST01 (DEAL HISTORY & VIEW) -->
+    <template id="tpl-HIST01">
+        <div class="space-y-5">
+            <div class="flex flex-wrap gap-3 justify-between items-center border-b pb-3">
+                <div>
+                    <h2 class="text-lg md:text-xl font-bold text-slate-800">Deal History & Complete View</h2>
+                    <p class="text-xs text-slate-500">Saari saved deals, Vendor breakdown, aur direct PI / Invoice access</p>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="hist-search" oninput="renderDealHistory()" placeholder="Search Deal, Client, PO..." class="p-2 border rounded-lg text-xs w-48 md:w-64 outline-none focus:ring-2 focus:ring-blue-500">
+                    <button onclick="loadModule('DEAL01')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow">
+                        <i class="fas fa-plus mr-1"></i> New Deal
+                    </button>
+                </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs md:text-sm whitespace-nowrap">
+                        <thead class="bg-slate-800 text-white text-xs uppercase">
+                            <tr>
+                                <th class="p-3">Date / Deal ID</th>
+                                <th class="p-3">Client & PO</th>
+                                <th class="p-3">Vendor (GST Mode)</th>
+                                <th class="p-3 text-right">Investment</th>
+                                <th class="p-3 text-right">Sell (Ex-GST)</th>
+                                <th class="p-3 text-right">Net Profit</th>
+                                <th class="p-3 text-center">Actions (View / Make Doc)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hist-table-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
     <script>
         // =========================================================================
         // 1. SUPABASE CONFIGURATION
         // =========================================================================
         const SUPABASE_URL = 'https://tryrdgbfbwksbifbhplx.supabase.co';
-        // YAHAN APNE PROJECT KI EXACT "Publishable key" (sb_publishable_ZZOaar...) YA LEGACY ANON KEY PASTE KAREIN:
         const SUPABASE_ANON_KEY = 'sb_publishable_ZZOaaroysVmrCsKBvZtn1w_oyqLClxq';
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -665,6 +699,7 @@
                 if (tcode === 'QUO01') await initQUO01();
                 if (tcode === 'PAY01') await initPAY01();
                 if (tcode === 'LOG01') await initLOG01();
+                if (tcode === 'HIST01') await initHIST01();
             }, 50);
         }
 
@@ -730,7 +765,7 @@
                         <td class="p-3 text-right font-mono">${formatINR(d.sell_base_total)}</td>
                         <td class="p-3 text-right font-mono font-bold ${d.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(d.net_profit)}</td>
                         <td class="p-3 text-center">
-                            <button onclick="localStorage.setItem('selected_deal_code','${d.deal_code}'); loadModule('QUO01')" class="bg-slate-800 text-white px-2.5 py-1 rounded text-xs hover:bg-slate-700">Quote/PI/Inv</button>
+                            <button onclick="openDealDoc('${d.deal_code}', 'QUOTATION')" class="bg-slate-800 text-white px-2.5 py-1 rounded text-xs hover:bg-slate-700">Quote/PI/Inv</button>
                         </td>
                     </tr>
                 `).join('');
@@ -786,7 +821,7 @@
             }
         }
 
-       // =========================================================================
+        // =========================================================================
         // MODULE 3: DEAL01 (3-TAB ENGINE: INVESTMENT -> DEAL -> SUMMARY)
         // =========================================================================
         let activeDealCode = '';
@@ -1059,16 +1094,30 @@
             };
         }
 
-        async function saveDeal() {
+        async function saveDeal(mode = 'ONLY') {
             syncDealSummary();
-            const btn = document.getElementById('btn-save-deal');
-            btn.innerText = 'Saving to Cloud...'; btn.disabled = true;
+            const btns = ['btn-save-only', 'btn-save-pi', 'btn-save-inv'].map(id => document.getElementById(id)).filter(Boolean);
+            btns.forEach(b => b.disabled = true);
+
             const { error } = await sb.from('deals').insert([window.currentDealSnapshot]);
-            btn.innerText = 'Save Deal & Make Quote/PI'; btn.disabled = false;
-            if (error) { alert('Error saving deal: ' + error.message); return; }
-            localStorage.setItem('selected_deal_code', window.currentDealSnapshot.deal_code);
-            loadModule('QUO01');
+            btns.forEach(b => b.disabled = false);
+
+            if (error) {
+                alert('Error saving deal: ' + error.message);
+                return;
+            }
+
+            const savedCode = window.currentDealSnapshot.deal_code;
+            localStorage.setItem('selected_deal_code', savedCode);
+
+            if (mode === 'ONLY') {
+                alert(`Deal ${savedCode} successfully save ho gayi hai! Aap ise "Deal History (HIST01)" mein dekh sakte hain.`);
+            } else {
+                localStorage.setItem('selected_doc_type', mode);
+                loadModule('QUO01');
+            }
         }
+
         // =========================================================================
         // MODULE 4: QUO01 (SUPABASE)
         // =========================================================================
@@ -1088,6 +1137,13 @@
                 return;
             }
             sel.innerHTML = cachedDeals.map(d => `<option value="${d.deal_code}" ${d.deal_code === savedCode ? 'selected' : ''}>${d.deal_code} - ${d.client_name} (${d.client_po || 'No PO'})</option>`).join('');
+
+            const autoDocType = localStorage.getItem('selected_doc_type');
+            if (autoDocType && document.getElementById('q-doc-type')) {
+                document.getElementById('q-doc-type').value = autoDocType;
+                localStorage.removeItem('selected_doc_type');
+            }
+
             renderDocument();
         }
         function renderDocument() {
@@ -1278,6 +1334,74 @@
                     <td class="p-3 text-slate-600">${l.remarks || '-'}</td>
                 </tr>
             `).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">No dispatch or docket entries yet.</td></tr>`;
+        }
+
+        // =========================================================================
+        // MODULE 7: HIST01 (DEAL HISTORY & VIEW)
+        // =========================================================================
+        let allHistoryDeals = [];
+
+        async function initHIST01() {
+            const tbody = document.getElementById('hist-table-body');
+            if (!tbody) return;
+            const { data, error } = await sb.from('deals').select('*').order('created_at', { ascending: false });
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-rose-600 font-bold">Error: ${error.message}</td></tr>`;
+                return;
+            }
+            allHistoryDeals = data || [];
+            renderDealHistory();
+        }
+
+        function renderDealHistory() {
+            const tbody = document.getElementById('hist-table-body');
+            if (!tbody) return;
+            const q = (document.getElementById('hist-search')?.value || '').toLowerCase();
+
+            const filtered = allHistoryDeals.filter(d =>
+                (d.deal_code || '').toLowerCase().includes(q) ||
+                (d.client_name || '').toLowerCase().includes(q) ||
+                (d.client_po || '').toLowerCase().includes(q) ||
+                (d.vendor_name || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Koi deal nahi mili.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(d => {
+                const dt = d.created_at ? new Date(d.created_at).toLocaleDateString('en-IN') : '-';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-blue-600">${d.deal_code}<br><span class="text-[11px] text-slate-400 font-normal">${dt}</span></td>
+                        <td class="p-3 font-medium">${d.client_name}<br><span class="text-[11px] text-slate-400">PO: ${d.client_po || 'N/A'}</span></td>
+                        <td class="p-3">${d.vendor_name || '-'}<br><span class="px-1.5 py-0.5 text-[10px] rounded font-bold ${d.buy_gst_mode === 'WITH_GST' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${d.buy_gst_mode || ''}</span></td>
+                        <td class="p-3 text-right font-mono">${formatINR(d.total_buy_cost)}</td>
+                        <td class="p-3 text-right font-mono">${formatINR(d.sell_base_total)}</td>
+                        <td class="p-3 text-right font-mono font-bold ${d.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(d.net_profit)}</td>
+                        <td class="p-3 text-center space-x-1">
+                            <button onclick="openDealDoc('${d.deal_code}', 'QUOTATION')" class="bg-slate-700 hover:bg-slate-800 text-white px-2 py-1 rounded text-xs font-bold">Quote</button>
+                            <button onclick="openDealDoc('${d.deal_code}', 'PROFORMA INVOICE')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs font-bold">PI</button>
+                            <button onclick="openDealDoc('${d.deal_code}', 'TAX INVOICE')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-xs font-bold">Invoice</button>
+                            <button onclick="deleteDeal('${d.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-600 px-2 py-1 rounded text-xs"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openDealDoc(dealCode, docType) {
+            localStorage.setItem('selected_deal_code', dealCode);
+            localStorage.setItem('selected_doc_type', docType);
+            loadModule('QUO01');
+        }
+
+        async function deleteDeal(id) {
+            if (!confirm('Kya aap is deal ko history se delete karna chahte hain?')) return;
+            const { error } = await sb.from('deals').delete().eq('id', id);
+            if (error) { alert('Delete failed: ' + error.message); return; }
+            initHIST01();
         }
     </script>
 </body>
