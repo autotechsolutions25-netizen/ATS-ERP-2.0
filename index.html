@@ -17,7 +17,8 @@
             .no-print { display: none !important; }
             body { background: white; overflow: visible !important; height: auto !important; }
             main { overflow: visible !important; padding: 0 !important; }
-            #printable-doc { border: none !important; box-shadow: none !important; width: 100% !important; max-width: 100% !important; }
+            #module-container { border: none !important; box-shadow: none !important; padding: 0 !important; min-height: auto !important; }
+            #printable-doc { border: none !important; box-shadow: none !important; width: 100% !important; max-width: 100% !important; padding: 0 !important; }
         }
     </style>
 </head>
@@ -137,7 +138,7 @@
                 </nav>
 
                 <div class="p-3 bg-slate-950 text-[11px] text-slate-500 text-center border-t border-slate-800">
-                    Supabase Cloud Sync • v4.0
+                    Supabase Cloud Sync • v4.1
                 </div>
             </aside>
 
@@ -466,9 +467,9 @@
                 </div>
             </div>
 
-            <!-- PRINTABLE A4 DOCUMENT SHEET -->
+            <!-- PRINTABLE A4 DOCUMENT SHEET (Loaded from views/format.html) -->
             <div class="overflow-x-auto">
-                <div id="printable-doc" class="bg-white border-2 border-slate-300 p-6 md:p-8 rounded-lg min-w-[650px] max-w-4xl mx-auto shadow-sm text-slate-800"></div>
+                <div id="printable-doc" class="bg-white mx-auto shadow-sm"></div>
             </div>
         </div>
     </template>
@@ -845,7 +846,7 @@
 
         async function getNextInvoiceNo() {
             const { data } = await sb.from('deals').select('deal_code');
-            let maxNum = 106; // Last invoice 106 hai, isliye agla 107 banega
+            let maxNum = 106;
             if (data && data.length > 0) {
                 data.forEach(row => {
                     const code = row.deal_code || '';
@@ -875,7 +876,6 @@
                     `<option value="IOCL">IOCL (Add in CLI01)</option>`;
             }
 
-            // Edit Mode check (from HIST01)
             const editId = localStorage.getItem('edit_deal_id');
             if (editId) {
                 localStorage.removeItem('edit_deal_id');
@@ -905,7 +905,6 @@
                 }
             }
 
-            // Fresh New Invoice
             editingDealDbId = null;
             activeDealCode = await getNextInvoiceNo();
             badge.innerText = activeDealCode;
@@ -1193,8 +1192,40 @@
         }
 
         // =========================================================================
-        // MODULE 4: QUO01 (SUPABASE CLOUD + SEPARATE PRINT & SAVE PDF)
+        // MODULE 4: QUO01 (EXTERNAL TEMPLATE: views/format.html)
         // =========================================================================
+        async function loadInvoiceTemplate() {
+            const res = await fetch(`views/format.html?v=${Date.now()}`);
+            if (!res.ok) {
+                throw new Error('views/format.html file nahi mili. Kripya check karein ki format.html file "views" folder mein saved hai.');
+            }
+            return await res.text();
+        }
+
+        const _ones = ['', 'ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN','FIFTEEN','SIXTEEN','SEVENTEEN','EIGHTEEN','NINETEEN'];
+        const _tens = ['', '', 'TWENTY','THIRTY','FORTY','FIFTY','SIXTY','SEVENTY','EIGHTY','NINETY'];
+        function _underThousand(n) {
+            let s = '';
+            if (n >= 100) { s += _ones[Math.floor(n / 100)] + ' HUNDRED '; n %= 100; }
+            if (n >= 20) { s += _tens[Math.floor(n / 10)] + ' '; n %= 10; }
+            if (n > 0) s += _ones[n] + ' ';
+            return s.trim();
+        }
+        function numberToWords(n) {
+            n = Math.round(Number(n || 0));
+            if (!n) return 'ZERO';
+            if (n > 999999999) return String(n);
+            const parts = [];
+            const crore = Math.floor(n / 10000000); n %= 10000000;
+            const lakh = Math.floor(n / 100000); n %= 100000;
+            const thousand = Math.floor(n / 1000); n %= 1000;
+            if (crore) parts.push(_underThousand(crore) + ' CRORE');
+            if (lakh) parts.push(_underThousand(lakh) + ' LAKH');
+            if (thousand) parts.push(_underThousand(thousand) + ' THOUSAND');
+            if (n) parts.push(_underThousand(n));
+            return parts.join(' ').trim();
+        }
+
         async function initQUO01() {
             const sel = document.getElementById('q-deal-select');
             const docEl = document.getElementById('printable-doc');
@@ -1227,19 +1258,19 @@
                 localStorage.removeItem('selected_doc_type');
             }
 
-            syncDocNoAndRender();
+            await syncDocNoAndRender();
         }
 
-        function syncDocNoAndRender() {
+        async function syncDocNoAndRender() {
             const sel = document.getElementById('q-deal-select');
             const docNoEl = document.getElementById('q-doc-no');
             if (sel && docNoEl && sel.value) {
                 docNoEl.value = sel.value;
             }
-            renderDocument();
+            await renderDocument();
         }
 
-        function renderDocument() {
+        async function renderDocument() {
             const sel = document.getElementById('q-deal-select');
             const docEl = document.getElementById('printable-doc');
             if (!sel || !docEl || cachedDeals.length === 0) return;
@@ -1247,87 +1278,69 @@
             const deal = cachedDeals.find(d => d.deal_code === sel.value) || cachedDeals[0];
             const docType = document.getElementById('q-doc-type')?.value || 'TAX INVOICE';
             const docNo = document.getElementById('q-doc-no')?.value || deal.deal_code;
-            const clientObj = cachedParties.find(p => p.name === deal.client_name) || { addr: 'Client Site Address', gst: 'N/A' };
+            const clientObj = cachedParties.find(p => p.name === deal.client_name) || { addr: 'Client Site Address', gst: 'N/A', contact: '' };
 
-            let rowsHtml = '', subTotal = 0, gstTotal = 0;
-            (deal.items || []).forEach((it, i) => {
+            const gstStr = (clientObj.gst || '').trim();
+            const stateCode = /^\d{2}/.test(gstStr) ? gstStr.substring(0, 2) : '-';
+
+            let rowsHtml = '', netTotal = 0;
+            const items = deal.items || [];
+            items.forEach((it, i) => {
                 const qty = Number(it.qty || 0);
                 const rate = Number(it.sellRate || 0);
-                const gstPct = Number(it.gstPct || 0);
                 const amt = qty * rate;
-                const gst = amt * gstPct / 100;
-                subTotal += amt;
-                gstTotal += gst;
+                netTotal += amt;
+
+                let descText = it.desc || 'Material Item';
+                let hsnText = it.hsn || '-';
+                const hsnMatch = descText.match(/HSN\s*:?\s*(\d{4,8})/i);
+                if (hsnText === '-' && hsnMatch) {
+                    hsnText = hsnMatch[1];
+                }
+
                 rowsHtml += `
-                    <tr class="border-b">
-                        <td class="p-2.5 text-center">${i + 1}</td>
-                        <td class="p-2.5 font-medium">${it.desc || 'Material Item'}</td>
-                        <td class="p-2.5 text-center">${qty}</td>
-                        <td class="p-2.5 text-right font-mono">${rate.toFixed(2)}</td>
-                        <td class="p-2.5 text-center">${gstPct}%</td>
-                        <td class="p-2.5 text-right font-mono font-bold">${(amt + gst).toFixed(2)}</td>
+                    <tr>
+                        <td class="center">${i + 1}</td>
+                        <td>${descText}</td>
+                        <td class="center">${hsnText}</td>
+                        <td class="center">${qty}</td>
+                        <td class="center">${it.unit || "No's"}</td>
+                        <td class="right">${rate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td class="right">${amt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     </tr>
                 `;
             });
 
-            docEl.innerHTML = `
-                <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
-                    <div>
-                        <h1 class="text-2xl font-extrabold text-slate-900">AUTOTECH SOLUTION</h1>
-                        <p class="text-xs text-slate-600 mt-1">Industrial Automation & Material Suppliers</p>
-                        <p class="text-xs text-slate-600">GSTIN: 06AAACA1234F1Z5 | Email: sales@autotechsolution.in</p>
-                    </div>
-                    <div class="text-right">
-                        <span class="bg-slate-900 text-white px-4 py-1.5 text-sm font-extrabold tracking-wider uppercase rounded">${docType}</span>
-                        <p class="text-xs font-mono font-bold mt-2">Doc No: ${docNo}</p>
-                        <p class="text-xs text-slate-600">Date: ${new Date().toLocaleDateString('en-IN')}</p>
-                        <p class="text-xs text-slate-600">Ref PO: ${deal.client_po || 'As per discussion'}</p>
-                    </div>
-                </div>
+            const workDesc = items.length > 0 ? (items[0].desc || 'Supply of Industrial Automation Spare Parts') : 'Supply of Industrial Spare Parts';
 
-                <div class="my-5 bg-slate-50 p-4 rounded border">
-                    <div class="text-xs font-bold text-slate-500 uppercase">To (Billed & Shipped To):</div>
-                    <div class="font-bold text-base mt-1">${deal.client_name}</div>
-                    <div class="text-xs text-slate-600">${clientObj.addr || ''}</div>
-                    <div class="text-xs font-mono mt-1">GSTIN: ${clientObj.gst || 'N/A'}</div>
-                </div>
+            try {
+                let template = await loadInvoiceTemplate();
 
-                <table class="w-full text-xs border border-slate-300">
-                    <thead class="bg-slate-800 text-white">
-                        <tr>
-                            <th class="p-2.5 w-10">#</th>
-                            <th class="p-2.5 text-left">Item Description & HSN</th>
-                            <th class="p-2.5 w-16">Qty</th>
-                            <th class="p-2.5 text-right w-28">Unit Rate (₹)</th>
-                            <th class="p-2.5 w-16">GST</th>
-                            <th class="p-2.5 text-right w-32">Total (₹)</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rowsHtml}</tbody>
-                </table>
+                const replacements = {
+                    '{{DOC_TYPE}}': docType,
+                    '{{DOC_NO}}': docNo,
+                    '{{DOC_DATE}}': new Date().toLocaleDateString('en-IN'),
+                    '{{CLIENT_PO}}': deal.client_po || 'As per discussion',
+                    '{{CLIENT_NAME}}': deal.client_name || '',
+                    '{{CLIENT_ADDR}}': clientObj.addr || '',
+                    '{{CLIENT_CONTACT}}': clientObj.contact || '-',
+                    '{{CLIENT_GST}}': gstStr || 'N/A',
+                    '{{STATE_CODE}}': stateCode,
+                    '{{WORK_DESC}}': workDesc,
+                    '{{ITEMS_ROWS}}': rowsHtml,
+                    '{{NET_TOTAL}}': netTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    '{{AMOUNT_WORDS}}': numberToWords(netTotal) + ' RUPEES ONLY'
+                };
 
-                <div class="flex justify-end mt-4">
-                    <div class="w-72 space-y-1.5 text-xs">
-                        <div class="flex justify-between"><span>Taxable Amount:</span><span class="font-mono font-bold">${formatINR(subTotal)}</span></div>
-                        <div class="flex justify-between"><span>Total GST (CGST+SGST / IGST):</span><span class="font-mono">${formatINR(gstTotal)}</span></div>
-                        <div class="flex justify-between text-sm font-extrabold border-t-2 border-slate-800 pt-2 text-slate-900">
-                            <span>Grand Total:</span><span>${formatINR(subTotal + gstTotal)}</span>
-                        </div>
-                    </div>
-                </div>
+                Object.keys(replacements).forEach(key => {
+                    template = template.split(key).join(replacements[key]);
+                });
 
-                <div class="mt-10 pt-4 border-t flex justify-between items-end text-xs text-slate-600">
-                    <div>
-                        <p class="font-bold text-slate-800">Terms & Conditions:</p>
-                        <p>1. Goods once sold will not be taken back.</p>
-                        <p>2. Subject to local jurisdiction.</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="font-bold text-slate-800 mb-8">For AutoTech Solution</p>
-                        <p class="border-t border-slate-400 pt-1">Authorized Signatory</p>
-                    </div>
-                </div>
-            `;
+                docEl.className = 'bg-white mx-auto shadow-sm';
+                docEl.innerHTML = template;
+            } catch (err) {
+                docEl.innerHTML = `<div class="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-xs font-bold">${err.message}</div>`;
+            }
         }
 
         function printDocumentOnly() {
@@ -1335,7 +1348,7 @@
         }
 
         async function downloadDocumentPDF() {
-            const element = document.getElementById('printable-doc');
+            const element = document.querySelector('#printable-doc .ats-inv') || document.getElementById('printable-doc');
             if (!element) return;
             if (typeof html2pdf === 'undefined') {
                 alert('PDF library load nahi hui hai. Please internet check karein ya Print button se "Save as PDF" chunein.');
@@ -1347,10 +1360,10 @@
             if (btn) { btn.innerText = 'Saving...'; btn.disabled = true; }
 
             await html2pdf().set({
-                margin: 8,
+                margin: 0,
                 filename: `${docType}_${docNo}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
+                html2canvas: { scale: 2, useCORS: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             }).from(element).save();
 
