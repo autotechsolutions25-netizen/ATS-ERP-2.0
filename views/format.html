@@ -1,75 +1,222 @@
 <!-- =========================================================================
-   AUTOTECH SOLUTION | INVOICE / PI / QUOTATION TEMPLATE
-   Future mein design, company details, terms ya bank info sirf yahin edit karein.
+   AUTOTECH SOLUTIONS | A4 INVOICE TEMPLATE (views/format.html)
+   Future mein design, company details, bank info ya declaration sirf yahin edit karein.
    ========================================================================= -->
+<style>
+  .ats-inv {
+    --blue: #7899d3;
+    --blue-light: #a9bee4;
+    --ink: #111;
+    --line: #5278b8;
+    width: 210mm;
+    min-height: 297mm;
+    margin: auto;
+    padding: 7mm 5mm 6mm;
+    background: #fff;
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+  }
+  .ats-inv * { box-sizing: border-box; }
+  .ats-inv table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10px; }
+  .ats-inv td, .ats-inv th { border: 1px solid var(--line); padding: 4px 5px; vertical-align: middle; overflow-wrap: anywhere; }
+  .ats-inv .top { border: 2px solid #111; height: 17mm; background: #d9d9d9; }
+  .ats-inv .top td { border: 0; }
+  .ats-inv .logo-cell { width: 18%; text-align: center; }
+  .ats-inv .brand { text-align: center; }
+  .ats-inv .brand h1 { font-size: 20px; margin: 0 0 3px; font-weight: 800; line-height: 1.2; }
+  .ats-inv .brand div { font-size: 10px; font-weight: bold; font-style: italic; text-decoration: underline; }
+  .ats-inv .logo { width: 62px; height: 56px; display: inline-block; }
+  .ats-inv .label { font-weight: bold; }
+  .ats-inv .blue { background: var(--blue-light); font-weight: bold; }
+  .ats-inv .center { text-align: center; }
+  .ats-inv .right { text-align: right; }
+  .ats-inv .bold { font-weight: bold; }
+  .ats-inv .details { margin-top: 0; }
+  .ats-inv .details td { height: 18px; }
+  .ats-inv .details .left-title { width: 37%; }
+  .ats-inv .details .gap-col { width: 10%; }
+  .ats-inv .details .right-title { width: 53%; }
+  .ats-inv .work-desc { background: var(--blue-light); font-weight: bold; padding: 5px; border: 1px solid var(--line); font-size: 10px; }
+  .ats-inv .items th { background: var(--blue-light); font-size: 11px; height: 27px; }
+  .ats-inv .items td { height: 31px; }
+  .ats-inv .items .sr { width: 7%; }
+  .ats-inv .items .desc { width: 30%; }
+  .ats-inv .items .hsn { width: 10%; }
+  .ats-inv .items .qty { width: 13%; }
+  .ats-inv .items .unit { width: 10%; }
+  .ats-inv .items .price { width: 14%; }
+  .ats-inv .items .amount { width: 16%; }
+  .ats-inv .bottom-grid { display: grid; grid-template-columns: 37% 63%; }
+  .ats-inv .declaration { min-height: 36mm; line-height: 1.45; font-size: 9.5px; padding: 7px; border: 1px solid var(--line); font-weight: 600; }
+  .ats-inv .ship { min-height: 36mm; border: 1px solid var(--line); }
+  .ats-inv .ship-head { background: var(--blue-light); font-weight: bold; padding: 5px; }
+  .ats-inv .ship-body { padding: 7px; line-height: 1.5; font-size: 10px; font-weight: 600; }
+  .ats-inv .bank-sign { display: grid; grid-template-columns: 37% 23% 40%; }
+  .ats-inv .bank { border: 1px solid var(--line); }
+  .ats-inv .bank-title, .ats-inv .sign-title { background: var(--blue-light); font-weight: bold; padding: 4px; text-align: center; text-decoration: underline; font-size: 10px; }
+  .ats-inv .bank-row { border-top: 1px solid var(--line); padding: 5px; min-height: 20px; font-size: 10px; font-weight: bold; }
+  .ats-inv .blank { border: 1px solid var(--line); }
+  .ats-inv .sign { border: 1px solid var(--line); min-height: 25mm; text-align: center; display: flex; flex-direction: column; }
+  .ats-inv .sign-space { flex: 1; padding: 5px; font-size: 10px; line-height: 1.5; }
+  .ats-inv .sign-label { font-weight: bold; text-decoration: underline; margin-top: 4px; }
+  .ats-inv .small { font-size: 9px; }
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    .ats-inv { width: 210mm; min-height: 297mm; margin: 0; padding: 7mm 5mm 6mm; box-shadow: none; }
+    .ats-inv tr { break-inside: avoid; }
+  }
+</style>
 
-<!-- HEADER -->
-<div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
-    <div>
-        <h1 class="text-2xl font-extrabold text-slate-900">AUTOTECH SOLUTION</h1>
-        <p class="text-xs text-slate-600 mt-1">Industrial Automation & Material Suppliers</p>
-        <p class="text-xs text-slate-600">GSTIN: 06AAACA1234F1Z5 | Email: sales@autotechsolution.in</p>
-    </div>
-    <div class="text-right">
-        <span class="bg-slate-900 text-white px-4 py-1.5 text-sm font-extrabold tracking-wider uppercase rounded">{{DOC_TYPE}}</span>
-        <p class="text-xs font-mono font-bold mt-2">Doc No: {{DOC_NO}}</p>
-        <p class="text-xs text-slate-600">Date: {{DOC_DATE}}</p>
-        <p class="text-xs text-slate-600">Ref PO: {{CLIENT_PO}}</p>
-    </div>
-</div>
+<div class="ats-inv">
+  <!-- TOP HEADER -->
+  <table class="top">
+    <tr>
+      <td class="logo-cell">
+        <svg class="logo" viewBox="0 0 100 90" aria-label="AutoTech logo">
+          <rect x="3" y="3" width="94" height="84" rx="7" fill="#f7f7f7" stroke="#444" stroke-width="2"/>
+          <path d="M20 23H12v42h8M80 23h8v42h-8M27 18l-7 5 7 5M73 18l7 5-7 5" fill="none" stroke="#111" stroke-width="2.5"/>
+          <circle cx="50" cy="31" r="13" fill="none" stroke="#111" stroke-width="3"/>
+          <circle cx="50" cy="31" r="5" fill="none" stroke="#111" stroke-width="2"/>
+          <path d="M50 13v5m0 26v5m-18-18h5m26 0h5m-31-13 4 4m18 18 4 4m0-26-4 4m-18 18-4 4" stroke="#111" stroke-width="2"/>
+          <rect x="27" y="57" width="46" height="13" rx="2" fill="none" stroke="#111" stroke-width="2"/>
+          <circle cx="37" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
+          <circle cx="63" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
+          <text x="50" y="81" text-anchor="middle" font-size="8" font-weight="bold">AUTOTECH</text>
+        </svg>
+      </td>
+      <td class="brand">
+        <h1>AUTOTECH SOLUTIONS</h1>
+        <div>Industrial Automation &amp; Control System Suppliers</div>
+      </td>
+      <td class="logo-cell">
+        <svg class="logo" viewBox="0 0 100 90" aria-label="AutoTech logo">
+          <rect x="3" y="3" width="94" height="84" rx="7" fill="#f7f7f7" stroke="#444" stroke-width="2"/>
+          <path d="M20 23H12v42h8M80 23h8v42h-8M27 18l-7 5 7 5M73 18l7 5-7 5" fill="none" stroke="#111" stroke-width="2.5"/>
+          <circle cx="50" cy="31" r="13" fill="none" stroke="#111" stroke-width="3"/>
+          <circle cx="50" cy="31" r="5" fill="none" stroke="#111" stroke-width="2"/>
+          <path d="M50 13v5m0 26v5m-18-18h5m26 0h5m-31-13 4 4m18 18 4 4m0-26-4 4m-18 18-4 4" stroke="#111" stroke-width="2"/>
+          <rect x="27" y="57" width="46" height="13" rx="2" fill="none" stroke="#111" stroke-width="2"/>
+          <circle cx="37" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
+          <circle cx="63" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
+          <text x="50" y="81" text-anchor="middle" font-size="8" font-weight="bold">AUTOTECH</text>
+        </svg>
+      </td>
+    </tr>
+  </table>
 
-<!-- CLIENT DETAILS -->
-<div class="my-5 bg-slate-50 p-4 rounded border">
-    <div class="text-xs font-bold text-slate-500 uppercase">To (Billed & Shipped To):</div>
-    <div class="font-bold text-base mt-1">{{CLIENT_NAME}}</div>
-    <div class="text-xs text-slate-600">{{CLIENT_ADDR}}</div>
-    <div class="text-xs font-mono mt-1">GSTIN: {{CLIENT_GST}}</div>
-</div>
+  <!-- SUPPLIER & RECEIPT DETAILS -->
+  <table class="details">
+    <colgroup><col class="left-title"><col class="gap-col"><col class="right-title"></colgroup>
+    <tr>
+      <td class="label">INVOICE/ SUPPLIER DETAILS:-</td>
+      <td></td>
+      <td class="label">RECEIPT DETAILS:-</td>
+    </tr>
+    <tr>
+      <td colspan="2" class="blue center">{{DOC_TYPE}} NO:- {{DOC_NO}}</td>
+      <td><b>Work Order No:-</b> {{CLIENT_PO}} &nbsp;|&nbsp; <b>Date:-</b> {{DOC_DATE}}</td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>AutoTech Solutions</b></td>
+      <td class="blue">Bill to</td>
+    </tr>
+    <tr>
+      <td colspan="2">Netaji Road, Near LIC Office</td>
+      <td><b>NAME:-</b> {{CLIENT_NAME}}</td>
+    </tr>
+    <tr>
+      <td colspan="2">Deoghar, Jharkhand- 814112</td>
+      <td><b>ADDRESS:-</b> {{CLIENT_ADDR}}</td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>PAN No.</b> OTHPK4359C</td>
+      <td><b>CONTACT:-</b> {{CLIENT_CONTACT}}</td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>VENDOR CODE:-</b> 13309078</td>
+      <td><b>PLACE OF SUPPLY:-</b> {{CLIENT_ADDR}}</td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>Reverse Charge Applicable :-</b> NO</td>
+      <td><b>STATE CODE:-</b> {{STATE_CODE}}</td>
+    </tr>
+    <tr>
+      <td colspan="2"></td>
+      <td><b>GSTIN NO:-</b> {{CLIENT_GST}}</td>
+    </tr>
+  </table>
 
-<!-- ITEMS TABLE -->
-<table class="w-full text-xs border border-slate-300">
-    <thead class="bg-slate-800 text-white">
-        <tr>
-            <th class="p-2.5 w-10">#</th>
-            <th class="p-2.5 text-left">Item Description & HSN</th>
-            <th class="p-2.5 w-16">Qty</th>
-            <th class="p-2.5 text-right w-28">Unit Rate (₹)</th>
-            <th class="p-2.5 w-16">GST</th>
-            <th class="p-2.5 text-right w-32">Total (₹)</th>
-        </tr>
+  <div class="work-desc">Work Description:- {{WORK_DESC}}</div>
+
+  <!-- ITEMS TABLE -->
+  <table class="items">
+    <colgroup>
+      <col class="sr"><col class="desc"><col class="hsn"><col class="qty"><col class="unit"><col class="price"><col class="amount">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>SR No.</th>
+        <th>Job Description</th>
+        <th>HSN/SAC</th>
+        <th>Qty</th>
+        <th>Unit</th>
+        <th>Unit price</th>
+        <th>Amount</th>
+      </tr>
     </thead>
     <tbody>
-        {{ITEMS_ROWS}}
+      {{ITEMS_ROWS}}
     </tbody>
-</table>
+    <tfoot>
+      <tr>
+        <td colspan="6" class="right bold">Net Total</td>
+        <td class="right bold">{{NET_TOTAL}}</td>
+      </tr>
+    </tfoot>
+  </table>
 
-<!-- TOTALS -->
-<div class="flex justify-end mt-4">
-    <div class="w-72 space-y-1.5 text-xs">
-        <div class="flex justify-between">
-            <span>Taxable Amount:</span>
-            <span class="font-mono font-bold">{{SUB_TOTAL}}</span>
-        </div>
-        <div class="flex justify-between">
-            <span>Total GST (CGST+SGST / IGST):</span>
-            <span class="font-mono">{{GST_TOTAL}}</span>
-        </div>
-        <div class="flex justify-between text-sm font-extrabold border-t-2 border-slate-800 pt-2 text-slate-900">
-            <span>Grand Total:</span>
-            <span>{{GRAND_TOTAL}}</span>
-        </div>
-    </div>
-</div>
+  <table>
+    <tr>
+      <td style="width:12%" class="bold">RUPEES :-</td>
+      <td class="bold">{{AMOUNT_WORDS}}</td>
+    </tr>
+  </table>
 
-<!-- FOOTER & SIGNATURE -->
-<div class="mt-10 pt-4 border-t flex justify-between items-end text-xs text-slate-600">
-    <div>
-        <p class="font-bold text-slate-800">Terms & Conditions:</p>
-        <p>1. Goods once sold will not be taken back.</p>
-        <p>2. Subject to local jurisdiction.</p>
+  <!-- DECLARATION & SHIP TO -->
+  <div class="bottom-grid">
+    <div class="declaration">
+      Declaration to be filled with Indian Oil Corporation Limited<br>
+      We owner/Proprietor/authorised person of M/s <b>AutoTech Solutions</b> who are engaged in supply of goods &amp; services with Indian Oil Corporation Ltd., hereby declare that we are falling under the category of person not require to register under CGST/BSGST/SGST Act 2017 U/S 22 (1) and aggregate turnover under our Pan <b>OTHPK4359C</b> is not exceeding Rs.20 Lacs during the financial year, on which total tax is not liable to be paid on reverse charges basis by us.
     </div>
-    <div class="text-right">
-        <p class="font-bold text-slate-800 mb-8">For AutoTech Solution</p>
-        <p class="border-t border-slate-400 pt-1">Authorized Signatory</p>
+    <div class="ship">
+      <div class="ship-head">Ship to:</div>
+      <div class="ship-body">
+        <div class="bold">{{CLIENT_NAME}}</div>
+        <div>{{CLIENT_ADDR}}</div>
+        <div>{{CLIENT_CONTACT}}</div>
+        <div>INDIA</div>
+      </div>
     </div>
+  </div>
+
+  <!-- BANK DETAILS & SIGNATURE -->
+  <div class="bank-sign">
+    <div class="bank">
+      <div class="bank-title">BANK DETAILS</div>
+      <div class="bank-row">ACCOUNT NO:- ENTER ACCOUNT NUMBER</div>
+      <div class="bank-row">IFSC CODE:- ENTER IFSC CODE</div>
+      <div class="bank-row">BRANCH NAME:- ENTER BRANCH NAME</div>
+    </div>
+    <div class="blank"></div>
+    <div class="sign">
+      <div class="sign-title">AUTOTECH SOLUTIONS</div>
+      <div class="sign-space">
+        <div>Digitally signed by: __________________</div>
+        <div>Date: {{DOC_DATE}}</div>
+        <div class="sign-label">AUTHORIZED SIGNATORY</div>
+      </div>
+    </div>
+  </div>
+  <div class="small center" style="margin-top:3px">This is a computer-generated invoice / digitally signed document.</div>
 </div>
