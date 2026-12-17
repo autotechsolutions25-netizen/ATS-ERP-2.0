@@ -1,0 +1,75 @@
+<!-- =========================================================================
+   AUTOTECH SOLUTION | INVOICE / PI / QUOTATION TEMPLATE
+   Future mein design, company details, terms ya bank info sirf yahin edit karein.
+   ========================================================================= -->
+
+<!-- HEADER -->
+<div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
+    <div>
+        <h1 class="text-2xl font-extrabold text-slate-900">AUTOTECH SOLUTION</h1>
+        <p class="text-xs text-slate-600 mt-1">Industrial Automation & Material Suppliers</p>
+        <p class="text-xs text-slate-600">GSTIN: 06AAACA1234F1Z5 | Email: sales@autotechsolution.in</p>
+    </div>
+    <div class="text-right">
+        <span class="bg-slate-900 text-white px-4 py-1.5 text-sm font-extrabold tracking-wider uppercase rounded">{{DOC_TYPE}}</span>
+        <p class="text-xs font-mono font-bold mt-2">Doc No: {{DOC_NO}}</p>
+        <p class="text-xs text-slate-600">Date: {{DOC_DATE}}</p>
+        <p class="text-xs text-slate-600">Ref PO: {{CLIENT_PO}}</p>
+    </div>
+</div>
+
+<!-- CLIENT DETAILS -->
+<div class="my-5 bg-slate-50 p-4 rounded border">
+    <div class="text-xs font-bold text-slate-500 uppercase">To (Billed & Shipped To):</div>
+    <div class="font-bold text-base mt-1">{{CLIENT_NAME}}</div>
+    <div class="text-xs text-slate-600">{{CLIENT_ADDR}}</div>
+    <div class="text-xs font-mono mt-1">GSTIN: {{CLIENT_GST}}</div>
+</div>
+
+<!-- ITEMS TABLE -->
+<table class="w-full text-xs border border-slate-300">
+    <thead class="bg-slate-800 text-white">
+        <tr>
+            <th class="p-2.5 w-10">#</th>
+            <th class="p-2.5 text-left">Item Description & HSN</th>
+            <th class="p-2.5 w-16">Qty</th>
+            <th class="p-2.5 text-right w-28">Unit Rate (₹)</th>
+            <th class="p-2.5 w-16">GST</th>
+            <th class="p-2.5 text-right w-32">Total (₹)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{ITEMS_ROWS}}
+    </tbody>
+</table>
+
+<!-- TOTALS -->
+<div class="flex justify-end mt-4">
+    <div class="w-72 space-y-1.5 text-xs">
+        <div class="flex justify-between">
+            <span>Taxable Amount:</span>
+            <span class="font-mono font-bold">{{SUB_TOTAL}}</span>
+        </div>
+        <div class="flex justify-between">
+            <span>Total GST (CGST+SGST / IGST):</span>
+            <span class="font-mono">{{GST_TOTAL}}</span>
+        </div>
+        <div class="flex justify-between text-sm font-extrabold border-t-2 border-slate-800 pt-2 text-slate-900">
+            <span>Grand Total:</span>
+            <span>{{GRAND_TOTAL}}</span>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER & SIGNATURE -->
+<div class="mt-10 pt-4 border-t flex justify-between items-end text-xs text-slate-600">
+    <div>
+        <p class="font-bold text-slate-800">Terms & Conditions:</p>
+        <p>1. Goods once sold will not be taken back.</p>
+        <p>2. Subject to local jurisdiction.</p>
+    </div>
+    <div class="text-right">
+        <p class="font-bold text-slate-800 mb-8">For AutoTech Solution</p>
+        <p class="border-t border-slate-400 pt-1">Authorized Signatory</p>
+    </div>
+</div>
