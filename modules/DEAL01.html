@@ -288,7 +288,7 @@ async function saveDeal(mode = 'ONLY') {
     localStorage.setItem('selected_deal_code', savedCode);
 
     if (mode === 'ONLY') {
-        alert(`Deal ${savedCode} successfully save ho gayi hai! Aap ise "Deal History (HIST01)" mein dekh sakte hain.`);
+        alert(`Deal ${savedCode} successfully saved!!! You Can See "Deal History (HIST01)" .`);
     } else {
         localStorage.setItem('selected_doc_type', mode);
         loadModule('QUO01');
