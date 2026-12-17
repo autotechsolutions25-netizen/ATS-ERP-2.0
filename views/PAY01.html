@@ -1,0 +1,64 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-slate-50 p-4 md:p-5 rounded-xl border">
+        <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-money-check-alt text-emerald-600 mr-2"></i>Payment & Advice Proof</h3>
+        <form onsubmit="savePayment(event)" class="space-y-3 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Link to Invoice No.</label>
+                <select id="pay-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Transaction Type</label>
+                <select id="pay-type" class="w-full mt-1 p-2 border rounded-lg bg-white font-bold">
+                    <option value="VENDOR_PAID">Paid to Vendor (Outflow)</option>
+                    <option value="CLIENT_RECEIVED">Received from Client (Inflow)</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Stage</label>
+                    <select id="pay-stage" class="w-full mt-1 p-2 border rounded-lg bg-white">
+                        <option value="ADVANCE">Advance</option>
+                        <option value="PARTIAL">Partial</option>
+                        <option value="FULL_FINAL">Full & Final</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Amount (₹)</label>
+                    <input type="number" step="0.01" id="pay-amount" required class="w-full mt-1 p-2 border rounded-lg font-mono">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">Date</label>
+                    <input type="date" id="pay-date" required class="w-full mt-1 p-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600">UTR / Ref No.</label>
+                    <input type="text" id="pay-utr" placeholder="UTR123456" class="w-full mt-1 p-2 border rounded-lg">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Upload Payment Advice (PDF or Image)</label>
+                <input type="file" id="pay-proof" accept="image/*,application/pdf" class="w-full mt-1 text-xs border p-1.5 rounded-lg bg-white">
+            </div>
+            <button type="submit" id="btn-save-pay" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-bold hover:bg-emerald-700">Upload & Save Record</button>
+        </form>
+    </div>
+    <div class="lg:col-span-2 border rounded-xl overflow-hidden">
+        <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Cloud Payment Ledger & Advice Proofs</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-slate-100 uppercase text-slate-600">
+                    <tr>
+                        <th class="p-3">Date / Invoice No.</th>
+                        <th class="p-3">Type & Stage</th>
+                        <th class="p-3">UTR / Ref</th>
+                        <th class="p-3 text-right">Amount</th>
+                        <th class="p-3 text-center">Advice File</th>
+                    </tr>
+                </thead>
+                <tbody id="pay-list" class="divide-y"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

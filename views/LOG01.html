@@ -1,0 +1,55 @@
+<div class="space-y-6">
+    <div class="bg-slate-50 p-4 md:p-5 rounded-xl border">
+        <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-shipping-fast text-blue-600 mr-2"></i>Material Purchase, Sale & Docket Entry</h3>
+        <form onsubmit="saveLogistics(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Select Invoice No.</label>
+                <select id="log-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Purchase Date (Vendor)</label>
+                <input type="date" id="log-buy-date" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Vendor Bill / Challan No.</label>
+                <input type="text" id="log-v-bill" placeholder="VND/INV/901" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Sale / Dispatch Date</label>
+                <input type="date" id="log-sell-date" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Transporter / Courier</label>
+                <input type="text" id="log-transporter" placeholder="e.g. TCI / BlueDart" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Docket / LR / E-Way Bill</label>
+                <input type="text" id="log-docket" placeholder="LR-8849201 | EWB-1122" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600">Delivery Status & Remarks</label>
+                <input type="text" id="log-remarks" placeholder="Delivered at IOCL Gate No. 2, POD Received" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <div class="flex items-end">
+                <button type="submit" id="btn-save-log" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold hover:bg-blue-700">Save to Cloud</button>
+            </div>
+        </form>
+    </div>
+    <div class="border rounded-xl overflow-hidden">
+        <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Material Movement & Docket Log</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-slate-100 uppercase text-slate-600">
+                    <tr>
+                        <th class="p-3">Invoice No.</th>
+                        <th class="p-3">Purchased On</th>
+                        <th class="p-3">Sold/Dispatched</th>
+                        <th class="p-3">Transporter & Docket</th>
+                        <th class="p-3">Remarks / POD</th>
+                    </tr>
+                </thead>
+                <tbody id="log-list" class="divide-y"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

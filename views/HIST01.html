@@ -1,0 +1,33 @@
+<div class="space-y-5">
+    <div class="flex flex-wrap gap-3 justify-between items-center border-b pb-3">
+        <div>
+            <h2 class="text-lg md:text-xl font-bold text-slate-800">Invoice History & Complete View</h2>
+            <p class="text-xs text-slate-500">Invoice No. par click karke seedha <b>QUO01</b> mein Quote / PI / Invoice kholein</p>
+        </div>
+        <div class="flex gap-2">
+            <input type="text" id="hist-search" oninput="renderDealHistory()" placeholder="Search Invoice, Client, PO..." class="p-2 border rounded-lg text-xs w-48 md:w-64 outline-none focus:ring-2 focus:ring-blue-500">
+            <button onclick="loadModule('DEAL01')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow">
+                <i class="fas fa-plus mr-1"></i> New Invoice
+            </button>
+        </div>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs md:text-sm whitespace-nowrap">
+                <thead class="bg-slate-800 text-white text-xs uppercase">
+                    <tr>
+                        <th class="p-3">Date / Invoice No.</th>
+                        <th class="p-3">Client & PO</th>
+                        <th class="p-3">Vendor (GST Mode)</th>
+                        <th class="p-3 text-right">Investment</th>
+                        <th class="p-3 text-right">Sell (Ex-GST)</th>
+                        <th class="p-3 text-right">Net Profit</th>
+                        <th class="p-3 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="hist-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
