@@ -244,91 +244,179 @@
         </div>
     </template>
 
-    <!-- 3. DEAL01 -->
+   <!-- 3. DEAL01 (3-TAB UPGRADE: INVESTMENT -> DEAL -> SUMMARY) -->
     <template id="tpl-DEAL01">
-        <div class="space-y-6">
+        <div class="space-y-5">
+            <!-- Header -->
             <div class="flex flex-wrap gap-2 justify-between items-center border-b pb-3">
                 <div>
                     <h2 class="text-lg md:text-xl font-bold text-slate-800">Deal Costing & Profit Engine</h2>
-                    <p class="text-xs text-slate-500">Vendor Buy (With/Without GST) vs Client Quote & Profit</p>
+                    <p class="text-xs text-slate-500">Investment (Cost) → Deal (Selling & Vendor) → Clear Profit Summary</p>
                 </div>
                 <span id="deal-code-badge" class="bg-blue-100 text-blue-800 font-mono font-bold px-3 py-1 rounded-lg text-sm"></span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600">Select Client (IOCL)</label>
-                    <select id="d-client" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm"></select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600">Client PO / Ref No.</label>
-                    <input type="text" id="d-po" placeholder="IOCL/PO/2026/889" class="w-full mt-1 p-2 border rounded-lg text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600">Third-Party Vendor</label>
-                    <select id="d-vendor" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm"></select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600">Vendor Billing Mode</label>
-                    <select id="d-buy-mode" onchange="recalcDeal()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-bold text-blue-700">
-                        <option value="WITH_GST">With GST (ITC Available)</option>
-                        <option value="WITHOUT_GST">Without GST (Unregistered)</option>
-                    </select>
-                </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-slate-200 space-x-1 overflow-x-auto no-print">
+                <button type="button" onclick="switchDealTab('invest')" id="tab-btn-invest" class="deal-tab-btn px-4 py-2.5 text-xs md:text-sm font-bold rounded-t-lg border-b-2 border-blue-600 text-blue-700 bg-blue-50 whitespace-nowrap">
+                    <i class="fas fa-wallet mr-1.5"></i>1. Investment (Cost Price)
+                </button>
+                <button type="button" onclick="switchDealTab('deal')" id="tab-btn-deal" class="deal-tab-btn px-4 py-2.5 text-xs md:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+                    <i class="fas fa-handshake mr-1.5"></i>2. Deal (Selling & Vendor)
+                </button>
+                <button type="button" onclick="switchDealTab('summary')" id="tab-btn-summary" class="deal-tab-btn px-4 py-2.5 text-xs md:text-sm font-bold rounded-t-lg border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+                    <i class="fas fa-chart-pie mr-1.5"></i>3. Profit Summary
+                </button>
             </div>
-            <div class="border rounded-xl overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs min-w-[750px]">
-                        <thead class="bg-slate-800 text-white uppercase">
-                            <tr>
-                                <th class="p-2.5">Material Description & HSN</th>
-                                <th class="p-2.5 w-20">Qty</th>
-                                <th class="p-2.5 w-28">Vendor Rate</th>
-                                <th class="p-2.5 w-20">GST %</th>
-                                <th class="p-2.5 w-24 bg-emerald-900">Margin %</th>
-                                <th class="p-2.5 w-28 bg-emerald-900">Client Rate</th>
-                                <th class="p-2.5 text-right">Net Profit</th>
-                                <th class="p-2.5 w-10"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="deal-items-body" class="divide-y"></tbody>
-                    </table>
-                </div>
-                <div class="p-3 bg-slate-50 border-t flex flex-wrap gap-3 justify-between items-center">
-                    <button type="button" onclick="addDealRow()" class="bg-slate-700 text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-slate-800">
-                        <i class="fas fa-plus mr-1"></i> Add Item
-                    </button>
-                    <div class="flex items-center space-x-2 text-xs">
-                        <span class="font-bold text-slate-600">Extra Freight/Misc (₹):</span>
-                        <input type="number" id="d-extra-cost" value="0" oninput="recalcDeal()" class="w-24 p-1.5 border rounded text-right font-mono">
+
+            <!-- TAB 1: INVESTMENT -->
+            <div id="deal-tab-invest" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Select Client (e.g. IOCL)</label>
+                        <select id="d-client" onchange="syncDealSummary()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Client PO / Enquiry No.</label>
+                        <input type="text" id="d-po" oninput="syncDealSummary()" placeholder="IOCL/PO/2026/889" class="w-full mt-1 p-2 border rounded-lg text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600">Purchase GST Mode (Default)</label>
+                        <select id="d-buy-mode" onchange="syncDealSummary()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-bold text-blue-700">
+                            <option value="WITH_GST">With GST (ITC Available)</option>
+                            <option value="WITHOUT_GST">Without GST (Unregistered)</option>
+                        </select>
                     </div>
                 </div>
+
+                <div class="border rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs min-w-[650px]">
+                            <thead class="bg-slate-800 text-white uppercase">
+                                <tr>
+                                    <th class="p-2.5 w-10 text-center">#</th>
+                                    <th class="p-2.5">Material Description & HSN</th>
+                                    <th class="p-2.5 w-36">Cost Price (₹ / Unit)</th>
+                                    <th class="p-2.5 w-24">GST %</th>
+                                    <th class="p-2.5 w-12 text-center">Del</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invest-items-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                    <div class="p-3 bg-slate-50 border-t flex flex-wrap gap-3 justify-between items-center">
+                        <button type="button" onclick="addDealItem()" class="bg-slate-800 text-white px-3.5 py-2 rounded-lg text-xs font-bold hover:bg-slate-700">
+                            <i class="fas fa-plus mr-1"></i> Add Item
+                        </button>
+                        <div class="flex items-center space-x-2 text-xs">
+                            <span class="font-bold text-slate-600">Extra Freight / Misc Cost (₹):</span>
+                            <input type="number" id="d-extra-cost" value="0" oninput="syncDealSummary()" class="w-28 p-1.5 border rounded-lg text-right font-mono bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="switchDealTab('deal')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
+                        Next: Deal (Set Qty, Vendor & Selling Price) <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
-                    <div class="text-xs font-bold text-amber-700">Vendor Outflow (Cash)</div>
-                    <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-vendor-cash">₹0.00</div>
-                    <div class="text-[11px] text-slate-500" id="sum-itc-note">Includes ₹0.00 GST ITC</div>
+
+            <!-- TAB 2: DEAL (SELLING PRICE, QTY, PURCHASE FROM VENDOR) -->
+            <div id="deal-tab-deal" class="hidden space-y-4">
+                <div class="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-2.5 rounded-xl text-xs">
+                    <i class="fas fa-info-circle mr-1"></i> Investment tab ke saare items yahan automatic dikh rahe hain. Har item ka <b>Vendor (Party Master se)</b>, <b>Qty</b>, aur <b>Selling Price / Margin %</b> bharein.
                 </div>
-                <div class="p-4 rounded-xl bg-slate-100 border border-slate-300">
-                    <div class="text-xs font-bold text-slate-600">Effective Investment</div>
-                    <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-effective-cost">₹0.00</div>
-                    <div class="text-[11px] text-slate-500">Base Cost + Freight</div>
+
+                <div class="border rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs min-w-[850px]">
+                            <thead class="bg-emerald-900 text-white uppercase">
+                                <tr>
+                                    <th class="p-2.5">Material (From Investment)</th>
+                                    <th class="p-2.5 w-24 text-right">Cost Price</th>
+                                    <th class="p-2.5 w-48">Purchase From (Vendor)</th>
+                                    <th class="p-2.5 w-20">Qty</th>
+                                    <th class="p-2.5 w-24">Margin %</th>
+                                    <th class="p-2.5 w-32">Selling Price (₹)</th>
+                                    <th class="p-2.5 w-28 text-right">Profit / Unit</th>
+                                    <th class="p-2.5 w-28 text-right">Total Profit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deal-selling-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
-                    <div class="text-xs font-bold text-blue-700">Client Invoice (With GST)</div>
-                    <div class="text-xl font-extrabold text-blue-900 mt-1" id="sum-client-gross">₹0.00</div>
-                    <div class="text-[11px] text-blue-600" id="sum-client-base">Base: ₹0.00 + GST</div>
-                </div>
-                <div class="p-4 rounded-xl bg-emerald-600 text-white shadow-lg">
-                    <div class="text-xs font-bold uppercase opacity-90">Your Net Pure Profit</div>
-                    <div class="text-2xl font-extrabold mt-1" id="sum-net-profit">₹0.00</div>
-                    <div class="text-xs opacity-90" id="sum-profit-pct">Margin: 0%</div>
+
+                <div class="flex flex-wrap gap-2 justify-between">
+                    <button type="button" onclick="switchDealTab('invest')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-xl text-sm font-bold">
+                        <i class="fas fa-arrow-left mr-1"></i> Back to Investment
+                    </button>
+                    <button type="button" onclick="switchDealTab('summary')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow">
+                        View Clear Profit Summary <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
                 </div>
             </div>
-            <div class="flex justify-end">
-                <button onclick="saveDeal()" id="btn-save-deal" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold shadow-md">
-                    <i class="fas fa-cloud-upload-alt mr-2"></i> Save Deal & Make Quote/PI
-                </button>
+
+            <!-- TAB 3: PROFIT SUMMARY -->
+            <div id="deal-tab-summary" class="hidden space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="text-xs font-bold text-amber-700">Vendor Cash Outflow</div>
+                        <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-vendor-cash">₹0.00</div>
+                        <div class="text-[11px] text-slate-500" id="sum-itc-note">GST ITC: ₹0.00</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-100 border border-slate-300">
+                        <div class="text-xs font-bold text-slate-600">Total Investment (Cost)</div>
+                        <div class="text-xl font-extrabold text-slate-800 mt-1" id="sum-effective-cost">₹0.00</div>
+                        <div class="text-[11px] text-slate-500" id="sum-freight-note">Base Cost + Freight</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                        <div class="text-xs font-bold text-blue-700">Client Invoice (With GST)</div>
+                        <div class="text-xl font-extrabold text-blue-900 mt-1" id="sum-client-gross">₹0.00</div>
+                        <div class="text-[11px] text-blue-600" id="sum-client-base">Base: ₹0.00 + GST</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-600 text-white shadow-lg">
+                        <div class="text-xs font-bold uppercase opacity-90">Net Pure Profit</div>
+                        <div class="text-2xl font-extrabold mt-1" id="sum-net-profit">₹0.00</div>
+                        <div class="text-xs opacity-90" id="sum-profit-pct">Net Margin: 0%</div>
+                    </div>
+                </div>
+
+                <!-- Item-Wise Vendor & Profit Breakdown Table -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-800 text-white px-4 py-2.5 text-xs font-bold uppercase flex justify-between items-center">
+                        <span>Item-Wise Profit & Vendor Breakdown</span>
+                        <span id="sum-header-client" class="text-sky-300 font-mono"></span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs min-w-[820px]">
+                            <thead class="bg-slate-100 text-slate-600 uppercase">
+                                <tr>
+                                    <th class="p-3">#</th>
+                                    <th class="p-3">Material Description</th>
+                                    <th class="p-3">Purchased From (Vendor)</th>
+                                    <th class="p-3 text-center">Qty</th>
+                                    <th class="p-3 text-right">Cost / Unit</th>
+                                    <th class="p-3 text-right">Sell / Unit</th>
+                                    <th class="p-3 text-right text-emerald-700">Profit / Unit</th>
+                                    <th class="p-3 text-right text-emerald-700">Total Profit</th>
+                                    <th class="p-3 text-right">GST %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summary-items-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 justify-between items-center">
+                    <button type="button" onclick="switchDealTab('deal')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-xl text-sm font-bold">
+                        <i class="fas fa-arrow-left mr-1"></i> Edit Deal
+                    </button>
+                    <button type="button" onclick="saveDeal()" id="btn-save-deal" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold shadow-md">
+                        <i class="fas fa-cloud-upload-alt mr-2"></i> Save Deal & Make Quote/PI
+                    </button>
+                </div>
             </div>
         </div>
     </template>
