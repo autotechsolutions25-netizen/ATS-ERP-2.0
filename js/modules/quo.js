@@ -1,6 +1,18 @@
 // =========================================================================
-// MODULE 4: QUO01 (SUPABASE CLOUD + SEPARATE PRINT & SAVE PDF)
+// MODULE 4: QUO01 (EXTERNAL TEMPLATE: views/format.html)
 // =========================================================================
+let cachedInvoiceTemplate = null;
+
+async function loadInvoiceTemplate() {
+    if (cachedInvoiceTemplate) return cachedInvoiceTemplate;
+    const res = await fetch(`views/format.html?v=${Date.now()}`);
+    if (!res.ok) {
+        throw new Error('views/format.html file nahi mili. Kripya check karein.');
+    }
+    cachedInvoiceTemplate = await res.text();
+    return cachedInvoiceTemplate;
+}
+
 async function initQUO01() {
     const sel = document.getElementById('q-deal-select');
     const docEl = document.getElementById('printable-doc');
@@ -33,19 +45,19 @@ async function initQUO01() {
         localStorage.removeItem('selected_doc_type');
     }
 
-    syncDocNoAndRender();
+    await syncDocNoAndRender();
 }
 
-function syncDocNoAndRender() {
+async function syncDocNoAndRender() {
     const sel = document.getElementById('q-deal-select');
     const docNoEl = document.getElementById('q-doc-no');
     if (sel && docNoEl && sel.value) {
         docNoEl.value = sel.value;
     }
-    renderDocument();
+    await renderDocument();
 }
 
-function renderDocument() {
+async function renderDocument() {
     const sel = document.getElementById('q-deal-select');
     const docEl = document.getElementById('printable-doc');
     if (!sel || !docEl || cachedDeals.length === 0) return;
@@ -76,64 +88,31 @@ function renderDocument() {
         `;
     });
 
-    docEl.innerHTML = `
-        <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
-            <div>
-                <h1 class="text-2xl font-extrabold text-slate-900">AUTOTECH SOLUTION</h1>
-                <p class="text-xs text-slate-600 mt-1">Industrial Automation & Material Suppliers</p>
-                <p class="text-xs text-slate-600">GSTIN: 06AAACA1234F1Z5 | Email: sales@autotechsolution.in</p>
-            </div>
-            <div class="text-right">
-                <span class="bg-slate-900 text-white px-4 py-1.5 text-sm font-extrabold tracking-wider uppercase rounded">${docType}</span>
-                <p class="text-xs font-mono font-bold mt-2">Doc No: ${docNo}</p>
-                <p class="text-xs text-slate-600">Date: ${new Date().toLocaleDateString('en-IN')}</p>
-                <p class="text-xs text-slate-600">Ref PO: ${deal.client_po || 'As per discussion'}</p>
-            </div>
-        </div>
+    try {
+        let template = await loadInvoiceTemplate();
 
-        <div class="my-5 bg-slate-50 p-4 rounded border">
-            <div class="text-xs font-bold text-slate-500 uppercase">To (Billed & Shipped To):</div>
-            <div class="font-bold text-base mt-1">${deal.client_name}</div>
-            <div class="text-xs text-slate-600">${clientObj.addr || ''}</div>
-            <div class="text-xs font-mono mt-1">GSTIN: ${clientObj.gst || 'N/A'}</div>
-        </div>
+        const replacements = {
+            '{{DOC_TYPE}}': docType,
+            '{{DOC_NO}}': docNo,
+            '{{DOC_DATE}}': new Date().toLocaleDateString('en-IN'),
+            '{{CLIENT_PO}}': deal.client_po || 'As per discussion',
+            '{{CLIENT_NAME}}': deal.client_name || '',
+            '{{CLIENT_ADDR}}': clientObj.addr || '',
+            '{{CLIENT_GST}}': clientObj.gst || 'N/A',
+            '{{ITEMS_ROWS}}': rowsHtml,
+            '{{SUB_TOTAL}}': formatINR(subTotal),
+            '{{GST_TOTAL}}': formatINR(gstTotal),
+            '{{GRAND_TOTAL}}': formatINR(subTotal + gstTotal)
+        };
 
-        <table class="w-full text-xs border border-slate-300">
-            <thead class="bg-slate-800 text-white">
-                <tr>
-                    <th class="p-2.5 w-10">#</th>
-                    <th class="p-2.5 text-left">Item Description & HSN</th>
-                    <th class="p-2.5 w-16">Qty</th>
-                    <th class="p-2.5 text-right w-28">Unit Rate (₹)</th>
-                    <th class="p-2.5 w-16">GST</th>
-                    <th class="p-2.5 text-right w-32">Total (₹)</th>
-                </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-        </table>
+        Object.keys(replacements).forEach(key => {
+            template = template.split(key).join(replacements[key]);
+        });
 
-        <div class="flex justify-end mt-4">
-            <div class="w-72 space-y-1.5 text-xs">
-                <div class="flex justify-between"><span>Taxable Amount:</span><span class="font-mono font-bold">${formatINR(subTotal)}</span></div>
-                <div class="flex justify-between"><span>Total GST (CGST+SGST / IGST):</span><span class="font-mono">${formatINR(gstTotal)}</span></div>
-                <div class="flex justify-between text-sm font-extrabold border-t-2 border-slate-800 pt-2 text-slate-900">
-                    <span>Grand Total:</span><span>${formatINR(subTotal + gstTotal)}</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-10 pt-4 border-t flex justify-between items-end text-xs text-slate-600">
-            <div>
-                <p class="font-bold text-slate-800">Terms & Conditions:</p>
-                <p>1. Goods once sold will not be taken back.</p>
-                <p>2. Subject to local jurisdiction.</p>
-            </div>
-            <div class="text-right">
-                <p class="font-bold text-slate-800 mb-8">For AutoTech Solution</p>
-                <p class="border-t border-slate-400 pt-1">Authorized Signatory</p>
-            </div>
-        </div>
-    `;
+        docEl.innerHTML = template;
+    } catch (err) {
+        docEl.innerHTML = `<div class="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-xs font-bold">${err.message}</div>`;
+    }
 }
 
 function printDocumentOnly() {
