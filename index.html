@@ -110,7 +110,7 @@
                         </button>
                         <div id="sub-deals" class="pl-8 space-y-1 mt-1">
                             <a href="#" onclick="loadModule('DEAL01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Costing & Profit (DEAL01)</a>
-                            <a href="#" onclick="loadModule('HIST01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Deal History & View (HIST01)</a>
+                            <a href="#" onclick="loadModule('HIST01', this)" class="nav-item block px-3 py-2 rounded text-xs hover:bg-slate-800 text-slate-400 hover:text-white">• Invoice History (HIST01)</a>
                         </div>
                     </div>
 
@@ -137,7 +137,7 @@
                 </nav>
 
                 <div class="p-3 bg-slate-950 text-[11px] text-slate-500 text-center border-t border-slate-800">
-                    Supabase Cloud Sync • v3.2
+                    Supabase Cloud Sync • v4.0
                 </div>
             </aside>
 
@@ -168,17 +168,17 @@
             <div class="flex flex-wrap gap-2 justify-between items-center">
                 <h2 class="text-lg md:text-xl font-bold text-slate-800">Cloud Business & Profit Overview</h2>
                 <button onclick="loadModule('DEAL01')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs md:text-sm font-semibold hover:bg-blue-700 shadow">
-                    <i class="fas fa-plus mr-1"></i> New Deal / Costing
+                    <i class="fas fa-plus mr-1"></i> New Invoice / Costing
                 </button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-cards"></div>
             <div class="border border-slate-200 rounded-xl overflow-hidden">
-                <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-700">Live Deals & Profit Margin Summary</div>
+                <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-700">Live Invoices & Profit Margin Summary</div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs md:text-sm whitespace-nowrap">
                         <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
                             <tr>
-                                <th class="p-3">Deal ID / PO</th>
+                                <th class="p-3">Invoice No. / PO</th>
                                 <th class="p-3">Client</th>
                                 <th class="p-3">Vendor (Mode)</th>
                                 <th class="p-3 text-right">Investment</th>
@@ -411,6 +411,7 @@
                     </div>
                 </div>
 
+                <!-- Action Buttons -->
                 <div class="flex flex-wrap gap-3 justify-between items-center pt-2">
                     <button type="button" onclick="switchDealTab('deal')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-xl text-sm font-bold">
                         <i class="fas fa-arrow-left mr-1"></i> Edit Deal
@@ -434,11 +435,12 @@
     <!-- 4. QUO01 -->
     <template id="tpl-QUO01">
         <div class="space-y-4">
+            <!-- Controls (Hidden in Print) -->
             <div class="bg-slate-100 p-4 rounded-xl border flex flex-wrap gap-3 items-end justify-between no-print">
                 <div class="flex flex-wrap gap-3 w-full md:w-auto">
                     <div class="w-full sm:w-auto">
-                        <label class="block text-xs font-bold text-slate-600">Select Saved Deal</label>
-                        <select id="q-deal-select" onchange="renderDocument()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-bold"></select>
+                        <label class="block text-xs font-bold text-slate-600">Select Saved Invoice / Deal</label>
+                        <select id="q-deal-select" onchange="syncDocNoAndRender()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-bold"></select>
                     </div>
                     <div class="w-full sm:w-auto">
                         <label class="block text-xs font-bold text-slate-600">Document Type</label>
@@ -449,14 +451,22 @@
                         </select>
                     </div>
                     <div class="w-full sm:w-auto">
-                        <label class="block text-xs font-bold text-slate-600">Document No.</label>
-                        <input type="text" id="q-doc-no" value="ATS/2026/001" oninput="renderDocument()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-mono">
+                        <label class="block text-xs font-bold text-slate-600">Invoice / Doc No.</label>
+                        <input type="text" id="q-doc-no" value="ATS/2026-27/107" oninput="renderDocument()" class="w-full mt-1 p-2 border rounded-lg bg-white text-sm font-mono">
                     </div>
                 </div>
-                <button onclick="window.print()" class="w-full md:w-auto bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-slate-800 shadow">
-                    <i class="fas fa-file-pdf mr-2"></i> Print / Save PDF
-                </button>
+
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button type="button" onclick="printDocumentOnly()" class="flex-1 md:flex-none bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-slate-800 shadow">
+                        <i class="fas fa-print mr-2"></i> Print
+                    </button>
+                    <button type="button" onclick="downloadDocumentPDF()" id="btn-save-pdf" class="flex-1 md:flex-none bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-emerald-700 shadow">
+                        <i class="fas fa-file-pdf mr-2"></i> Save PDF
+                    </button>
+                </div>
             </div>
+
+            <!-- PRINTABLE A4 DOCUMENT SHEET -->
             <div class="overflow-x-auto">
                 <div id="printable-doc" class="bg-white border-2 border-slate-300 p-6 md:p-8 rounded-lg min-w-[650px] max-w-4xl mx-auto shadow-sm text-slate-800"></div>
             </div>
@@ -470,7 +480,7 @@
                 <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-money-check-alt text-emerald-600 mr-2"></i>Payment & Advice Proof</h3>
                 <form onsubmit="savePayment(event)" class="space-y-3 text-sm">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600">Link to Deal</label>
+                        <label class="block text-xs font-bold text-slate-600">Link to Invoice No.</label>
                         <select id="pay-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
                     </div>
                     <div>
@@ -517,7 +527,7 @@
                     <table class="w-full text-left text-xs whitespace-nowrap">
                         <thead class="bg-slate-100 uppercase text-slate-600">
                             <tr>
-                                <th class="p-3">Date / Deal</th>
+                                <th class="p-3">Date / Invoice No.</th>
                                 <th class="p-3">Type & Stage</th>
                                 <th class="p-3">UTR / Ref</th>
                                 <th class="p-3 text-right">Amount</th>
@@ -538,7 +548,7 @@
                 <h3 class="font-bold text-slate-800 mb-3"><i class="fas fa-shipping-fast text-blue-600 mr-2"></i>Material Purchase, Sale & Docket Entry</h3>
                 <form onsubmit="saveLogistics(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600">Select Deal</label>
+                        <label class="block text-xs font-bold text-slate-600">Select Invoice No.</label>
                         <select id="log-deal" class="w-full mt-1 p-2 border rounded-lg bg-white"></select>
                     </div>
                     <div>
@@ -576,7 +586,7 @@
                     <table class="w-full text-left text-xs whitespace-nowrap">
                         <thead class="bg-slate-100 uppercase text-slate-600">
                             <tr>
-                                <th class="p-3">Deal ID</th>
+                                <th class="p-3">Invoice No.</th>
                                 <th class="p-3">Purchased On</th>
                                 <th class="p-3">Sold/Dispatched</th>
                                 <th class="p-3">Transporter & Docket</th>
@@ -590,18 +600,18 @@
         </div>
     </template>
 
-    <!-- 7. HIST01 (DEAL HISTORY & VIEW) -->
+    <!-- 7. HIST01 (INVOICE / DEAL HISTORY & VIEW) -->
     <template id="tpl-HIST01">
         <div class="space-y-5">
             <div class="flex flex-wrap gap-3 justify-between items-center border-b pb-3">
                 <div>
-                    <h2 class="text-lg md:text-xl font-bold text-slate-800">Deal History & Complete View</h2>
-                    <p class="text-xs text-slate-500">Saari saved deals, Vendor breakdown, aur direct PI / Invoice access</p>
+                    <h2 class="text-lg md:text-xl font-bold text-slate-800">Invoice History & Complete View</h2>
+                    <p class="text-xs text-slate-500">Invoice No. par click karke seedha <b>QUO01</b> mein Quote / PI / Invoice kholein</p>
                 </div>
                 <div class="flex gap-2">
-                    <input type="text" id="hist-search" oninput="renderDealHistory()" placeholder="Search Deal, Client, PO..." class="p-2 border rounded-lg text-xs w-48 md:w-64 outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="hist-search" oninput="renderDealHistory()" placeholder="Search Invoice, Client, PO..." class="p-2 border rounded-lg text-xs w-48 md:w-64 outline-none focus:ring-2 focus:ring-blue-500">
                     <button onclick="loadModule('DEAL01')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-bold shadow">
-                        <i class="fas fa-plus mr-1"></i> New Deal
+                        <i class="fas fa-plus mr-1"></i> New Invoice
                     </button>
                 </div>
             </div>
@@ -611,13 +621,13 @@
                     <table class="w-full text-left text-xs md:text-sm whitespace-nowrap">
                         <thead class="bg-slate-800 text-white text-xs uppercase">
                             <tr>
-                                <th class="p-3">Date / Deal ID</th>
+                                <th class="p-3">Date / Invoice No.</th>
                                 <th class="p-3">Client & PO</th>
                                 <th class="p-3">Vendor (GST Mode)</th>
                                 <th class="p-3 text-right">Investment</th>
                                 <th class="p-3 text-right">Sell (Ex-GST)</th>
                                 <th class="p-3 text-right">Net Profit</th>
-                                <th class="p-3 text-center">Actions (View / Make Doc)</th>
+                                <th class="p-3 text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="hist-table-body" class="divide-y divide-slate-100"></tbody>
@@ -748,25 +758,28 @@
                     <div class="text-xs text-emerald-600 mt-1">Margin: ${totalSales > 0 ? ((totalProfit/totalSales)*100).toFixed(1) : 0}%</div>
                 </div>
                 <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
-                    <div class="text-xs font-bold text-amber-600 uppercase">Cloud Deals</div>
+                    <div class="text-xs font-bold text-amber-600 uppercase">Cloud Invoices</div>
                     <div class="text-xl font-extrabold text-slate-800 mt-1">${cachedDeals.length}</div>
                     <div class="text-xs text-slate-500 mt-1">Synced Live</div>
                 </div>
             `;
 
             if (cachedDeals.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No deals found in cloud. Click "New Deal / Costing".</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No invoices found in cloud. Click "New Invoice / Costing".</td></tr>`;
             } else {
                 tbody.innerHTML = cachedDeals.map(d => `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-bold text-blue-600">${d.deal_code}<br><span class="text-xs text-slate-400 font-normal">PO: ${d.client_po || 'N/A'}</span></td>
+                        <td class="p-3 font-bold text-blue-600 font-mono">
+                            <button onclick="openDealDoc('${d.deal_code}', 'TAX INVOICE')" class="hover:underline">${d.deal_code}</button>
+                            <br><span class="text-xs text-slate-400 font-sans font-normal">PO: ${d.client_po || 'N/A'}</span>
+                        </td>
                         <td class="p-3 font-medium">${d.client_name}</td>
                         <td class="p-3">${d.vendor_name} <span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${d.buy_gst_mode === 'WITH_GST' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${d.buy_gst_mode}</span></td>
                         <td class="p-3 text-right font-mono">${formatINR(d.total_buy_cost)}</td>
                         <td class="p-3 text-right font-mono">${formatINR(d.sell_base_total)}</td>
                         <td class="p-3 text-right font-mono font-bold ${d.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(d.net_profit)}</td>
                         <td class="p-3 text-center">
-                            <button onclick="openDealDoc('${d.deal_code}', 'QUOTATION')" class="bg-slate-800 text-white px-2.5 py-1 rounded text-xs hover:bg-slate-700">Quote/PI/Inv</button>
+                            <button onclick="openDealDoc('${d.deal_code}', 'TAX INVOICE')" class="bg-slate-800 text-white px-2.5 py-1 rounded text-xs hover:bg-slate-700">Open Doc</button>
                         </td>
                     </tr>
                 `).join('');
@@ -823,17 +836,32 @@
         }
 
         // =========================================================================
-        // MODULE 3: DEAL01 (3-TAB ENGINE: INVESTMENT -> DEAL -> SUMMARY)
+        // MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + EDIT SUPPORT)
         // =========================================================================
         let activeDealCode = '';
+        let editingDealDbId = null;
         let dealItemsState = [];
         let dealVendorsList = [];
 
+        async function getNextInvoiceNo() {
+            const { data } = await sb.from('deals').select('deal_code');
+            let maxNum = 106; // Last invoice 106 hai, isliye agla 107 banega
+            if (data && data.length > 0) {
+                data.forEach(row => {
+                    const code = row.deal_code || '';
+                    const match = code.match(/ATS\/2026-27\/(\d+)/i);
+                    if (match) {
+                        const n = parseInt(match[1], 10);
+                        if (n > maxNum) maxNum = n;
+                    }
+                });
+            }
+            return `ATS/2026-27/${maxNum + 1}`;
+        }
+
         async function initDEAL01() {
-            activeDealCode = 'DEAL-' + Math.floor(1000 + Math.random() * 9000);
             const badge = document.getElementById('deal-code-badge');
             if (!badge) return;
-            badge.innerText = activeDealCode;
 
             const { data: parties } = await sb.from('parties').select('*').order('name', { ascending: true });
             const allParties = parties || [];
@@ -846,6 +874,41 @@
                     clients.map(c => `<option value="${c.name}">${c.name}</option>`).join('') ||
                     `<option value="IOCL">IOCL (Add in CLI01)</option>`;
             }
+
+            // Edit Mode check (from HIST01)
+            const editId = localStorage.getItem('edit_deal_id');
+            if (editId) {
+                localStorage.removeItem('edit_deal_id');
+                const { data: existing } = await sb.from('deals').select('*').eq('id', editId).single();
+                if (existing) {
+                    editingDealDbId = existing.id;
+                    activeDealCode = existing.deal_code;
+                    badge.innerText = activeDealCode + ' (Editing)';
+                    if (clientSel) clientSel.value = existing.client_name;
+                    document.getElementById('d-po').value = existing.client_po || '';
+                    document.getElementById('d-buy-mode').value = existing.buy_gst_mode || 'WITH_GST';
+                    document.getElementById('d-extra-cost').value = existing.extra_cost || 0;
+                    dealItemsState = (existing.items || []).map(it => ({
+                        desc: it.desc || '',
+                        buyRate: Number(it.buyRate || 0),
+                        gstPct: Number(it.gstPct || 18),
+                        vendorName: it.vendorName || (dealVendorsList[0] ? dealVendorsList[0].name : 'Local Vendor'),
+                        qty: Number(it.qty || 1),
+                        marginPct: it.buyRate > 0 ? Number((((it.sellRate - it.buyRate) / it.buyRate) * 100).toFixed(2)) : 0,
+                        sellRate: Number(it.sellRate || 0)
+                    }));
+                    renderInvestTab();
+                    renderDealTab();
+                    syncDealSummary();
+                    switchDealTab('invest');
+                    return;
+                }
+            }
+
+            // Fresh New Invoice
+            editingDealDbId = null;
+            activeDealCode = await getNextInvoiceNo();
+            badge.innerText = activeDealCode;
 
             dealItemsState = [{
                 desc: '',
@@ -1100,19 +1163,29 @@
             const btns = ['btn-save-only', 'btn-save-pi', 'btn-save-inv'].map(id => document.getElementById(id)).filter(Boolean);
             btns.forEach(b => b.disabled = true);
 
-            const { error } = await sb.from('deals').insert([window.currentDealSnapshot]);
+            let err = null;
+            if (editingDealDbId) {
+                const { error } = await sb.from('deals').update(window.currentDealSnapshot).eq('id', editingDealDbId);
+                err = error;
+            } else {
+                const { error } = await sb.from('deals').insert([window.currentDealSnapshot]);
+                err = error;
+            }
+
             btns.forEach(b => b.disabled = false);
 
-            if (error) {
-                alert('Error saving deal: ' + error.message);
+            if (err) {
+                alert('Error saving invoice: ' + err.message);
                 return;
             }
 
             const savedCode = window.currentDealSnapshot.deal_code;
             localStorage.setItem('selected_deal_code', savedCode);
+            editingDealDbId = null;
 
             if (mode === 'ONLY') {
-                alert(`Deal ${savedCode} successfully save ho gayi hai! Aap ise "Deal History (HIST01)" mein dekh sakte hain.`);
+                alert(`Invoice ${savedCode} successfully save ho gaya hai!`);
+                loadModule('HIST01');
             } else {
                 localStorage.setItem('selected_doc_type', mode);
                 loadModule('QUO01');
@@ -1120,24 +1193,33 @@
         }
 
         // =========================================================================
-        // MODULE 4: QUO01 (SUPABASE)
+        // MODULE 4: QUO01 (SUPABASE CLOUD + SEPARATE PRINT & SAVE PDF)
         // =========================================================================
         async function initQUO01() {
-            const { data: deals } = await sb.from('deals').select('*').order('created_at', { ascending: false });
-            const { data: parties } = await sb.from('parties').select('*');
-            cachedDeals = deals || [];
-            cachedParties = parties || [];
-
             const sel = document.getElementById('q-deal-select');
             const docEl = document.getElementById('printable-doc');
             if (!sel || !docEl) return;
 
-            const savedCode = localStorage.getItem('selected_deal_code');
-            if (cachedDeals.length === 0) {
-                docEl.innerHTML = `<div class="text-center py-12 text-slate-400">Pehle <b>DEAL01</b> mein jakar ek Deal banayein.</div>`;
+            const { data: deals, error: dErr } = await sb.from('deals').select('*').order('created_at', { ascending: false });
+            const { data: parties } = await sb.from('parties').select('*');
+
+            if (dErr) {
+                docEl.innerHTML = `<div class="text-center py-12 text-rose-600 font-bold">Error loading invoices: ${dErr.message}</div>`;
                 return;
             }
-            sel.innerHTML = cachedDeals.map(d => `<option value="${d.deal_code}" ${d.deal_code === savedCode ? 'selected' : ''}>${d.deal_code} - ${d.client_name} (${d.client_po || 'No PO'})</option>`).join('');
+
+            cachedDeals = deals || [];
+            cachedParties = parties || [];
+
+            if (cachedDeals.length === 0) {
+                docEl.innerHTML = `<div class="text-center py-12 text-slate-400">Pehle <b>DEAL01</b> mein jakar ek Invoice / Deal banayein.</div>`;
+                return;
+            }
+
+            const savedCode = localStorage.getItem('selected_deal_code');
+            sel.innerHTML = cachedDeals.map(d =>
+                `<option value="${d.deal_code}" ${d.deal_code === savedCode ? 'selected' : ''}>${d.deal_code} - ${d.client_name} (${d.client_po || 'No PO'})</option>`
+            ).join('');
 
             const autoDocType = localStorage.getItem('selected_doc_type');
             if (autoDocType && document.getElementById('q-doc-type')) {
@@ -1145,33 +1227,50 @@
                 localStorage.removeItem('selected_doc_type');
             }
 
+            syncDocNoAndRender();
+        }
+
+        function syncDocNoAndRender() {
+            const sel = document.getElementById('q-deal-select');
+            const docNoEl = document.getElementById('q-doc-no');
+            if (sel && docNoEl && sel.value) {
+                docNoEl.value = sel.value;
+            }
             renderDocument();
         }
+
         function renderDocument() {
             const sel = document.getElementById('q-deal-select');
+            const docEl = document.getElementById('printable-doc');
+            if (!sel || !docEl || cachedDeals.length === 0) return;
+
             const deal = cachedDeals.find(d => d.deal_code === sel.value) || cachedDeals[0];
-            const docType = document.getElementById('q-doc-type').value;
-            const docNo = document.getElementById('q-doc-no').value;
+            const docType = document.getElementById('q-doc-type')?.value || 'TAX INVOICE';
+            const docNo = document.getElementById('q-doc-no')?.value || deal.deal_code;
             const clientObj = cachedParties.find(p => p.name === deal.client_name) || { addr: 'Client Site Address', gst: 'N/A' };
 
             let rowsHtml = '', subTotal = 0, gstTotal = 0;
             (deal.items || []).forEach((it, i) => {
-                const amt = it.qty * it.sellRate;
-                const gst = amt * it.gstPct / 100;
-                subTotal += amt; gstTotal += gst;
+                const qty = Number(it.qty || 0);
+                const rate = Number(it.sellRate || 0);
+                const gstPct = Number(it.gstPct || 0);
+                const amt = qty * rate;
+                const gst = amt * gstPct / 100;
+                subTotal += amt;
+                gstTotal += gst;
                 rowsHtml += `
                     <tr class="border-b">
                         <td class="p-2.5 text-center">${i + 1}</td>
-                        <td class="p-2.5 font-medium">${it.desc}</td>
-                        <td class="p-2.5 text-center">${it.qty}</td>
-                        <td class="p-2.5 text-right font-mono">${Number(it.sellRate).toFixed(2)}</td>
-                        <td class="p-2.5 text-center">${it.gstPct}%</td>
+                        <td class="p-2.5 font-medium">${it.desc || 'Material Item'}</td>
+                        <td class="p-2.5 text-center">${qty}</td>
+                        <td class="p-2.5 text-right font-mono">${rate.toFixed(2)}</td>
+                        <td class="p-2.5 text-center">${gstPct}%</td>
                         <td class="p-2.5 text-right font-mono font-bold">${(amt + gst).toFixed(2)}</td>
                     </tr>
                 `;
             });
 
-            document.getElementById('printable-doc').innerHTML = `
+            docEl.innerHTML = `
                 <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4">
                     <div>
                         <h1 class="text-2xl font-extrabold text-slate-900">AUTOTECH SOLUTION</h1>
@@ -1185,12 +1284,14 @@
                         <p class="text-xs text-slate-600">Ref PO: ${deal.client_po || 'As per discussion'}</p>
                     </div>
                 </div>
+
                 <div class="my-5 bg-slate-50 p-4 rounded border">
                     <div class="text-xs font-bold text-slate-500 uppercase">To (Billed & Shipped To):</div>
                     <div class="font-bold text-base mt-1">${deal.client_name}</div>
-                    <div class="text-xs text-slate-600">${clientObj.addr}</div>
+                    <div class="text-xs text-slate-600">${clientObj.addr || ''}</div>
                     <div class="text-xs font-mono mt-1">GSTIN: ${clientObj.gst || 'N/A'}</div>
                 </div>
+
                 <table class="w-full text-xs border border-slate-300">
                     <thead class="bg-slate-800 text-white">
                         <tr>
@@ -1204,15 +1305,17 @@
                     </thead>
                     <tbody>${rowsHtml}</tbody>
                 </table>
+
                 <div class="flex justify-end mt-4">
                     <div class="w-72 space-y-1.5 text-xs">
                         <div class="flex justify-between"><span>Taxable Amount:</span><span class="font-mono font-bold">${formatINR(subTotal)}</span></div>
-                        <div class="flex justify-between"><span>Total GST:</span><span class="font-mono">${formatINR(gstTotal)}</span></div>
+                        <div class="flex justify-between"><span>Total GST (CGST+SGST / IGST):</span><span class="font-mono">${formatINR(gstTotal)}</span></div>
                         <div class="flex justify-between text-sm font-extrabold border-t-2 border-slate-800 pt-2 text-slate-900">
                             <span>Grand Total:</span><span>${formatINR(subTotal + gstTotal)}</span>
                         </div>
                     </div>
                 </div>
+
                 <div class="mt-10 pt-4 border-t flex justify-between items-end text-xs text-slate-600">
                     <div>
                         <p class="font-bold text-slate-800">Terms & Conditions:</p>
@@ -1227,13 +1330,40 @@
             `;
         }
 
+        function printDocumentOnly() {
+            window.print();
+        }
+
+        async function downloadDocumentPDF() {
+            const element = document.getElementById('printable-doc');
+            if (!element) return;
+            if (typeof html2pdf === 'undefined') {
+                alert('PDF library load nahi hui hai. Please internet check karein ya Print button se "Save as PDF" chunein.');
+                return;
+            }
+            const docType = (document.getElementById('q-doc-type')?.value || 'DOCUMENT').replace(/\s+/g, '_');
+            const docNo = (document.getElementById('q-doc-no')?.value || 'ATS').replace(/[\/\\]/g, '-');
+            const btn = document.getElementById('btn-save-pdf');
+            if (btn) { btn.innerText = 'Saving...'; btn.disabled = true; }
+
+            await html2pdf().set({
+                margin: 8,
+                filename: `${docType}_${docNo}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(element).save();
+
+            if (btn) { btn.innerHTML = '<i class="fas fa-file-pdf mr-2"></i> Save PDF'; btn.disabled = false; }
+        }
+
         // =========================================================================
         // MODULE 5: PAY01 (SUPABASE DB + STORAGE BUCKET FOR PDF/IMAGES)
         // =========================================================================
         async function initPAY01() {
             const dealSel = document.getElementById('pay-deal');
             if (!dealSel) return;
-            const { data: deals } = await sb.from('deals').select('deal_code, client_name, vendor_name');
+            const { data: deals } = await sb.from('deals').select('deal_code, client_name, vendor_name').order('created_at', { ascending: false });
             dealSel.innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} (${d.client_name} / ${d.vendor_name})</option>`).join('') || `<option value="GENERAL">General Account</option>`;
             document.getElementById('pay-date').valueAsDate = new Date();
             renderPayments();
@@ -1278,7 +1408,7 @@
             const { data: list } = await sb.from('payments').select('*').order('created_at', { ascending: false });
             listEl.innerHTML = (list || []).map(p => `
                 <tr class="hover:bg-slate-50">
-                    <td class="p-3 font-bold">${p.pay_date}<br><span class="text-blue-600 font-normal">${p.deal_code}</span></td>
+                    <td class="p-3 font-bold">${p.pay_date}<br><span class="text-blue-600 font-mono font-normal">${p.deal_code}</span></td>
                     <td class="p-3">
                         <span class="px-2 py-0.5 rounded font-bold ${p.type==='VENDOR_PAID' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${p.type==='VENDOR_PAID' ? 'Vendor Paid' : 'Client Recd'}</span>
                         <span class="ml-1 text-slate-500">(${p.stage})</span>
@@ -1298,7 +1428,7 @@
         async function initLOG01() {
             const dealSel = document.getElementById('log-deal');
             if (!dealSel) return;
-            const { data: deals } = await sb.from('deals').select('deal_code, client_name');
+            const { data: deals } = await sb.from('deals').select('deal_code, client_name').order('created_at', { ascending: false });
             dealSel.innerHTML = (deals || []).map(d => `<option value="${d.deal_code}">${d.deal_code} - ${d.client_name}</option>`).join('');
             renderLogs();
         }
@@ -1328,7 +1458,7 @@
             const { data: list } = await sb.from('logistics').select('*').order('created_at', { ascending: false });
             listEl.innerHTML = (list || []).map(l => `
                 <tr class="hover:bg-slate-50">
-                    <td class="p-3 font-bold text-blue-600">${l.deal_code}</td>
+                    <td class="p-3 font-bold text-blue-600 font-mono">${l.deal_code}</td>
                     <td class="p-3">${l.buy_date || '-'} <br><span class="text-slate-400">Bill: ${l.vendor_bill || '-'}</span></td>
                     <td class="p-3 font-semibold text-emerald-700">${l.sell_date || '-'}</td>
                     <td class="p-3 font-mono">${l.transporter || '-'} <br><span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">${l.docket_no || '-'}</span></td>
@@ -1338,7 +1468,7 @@
         }
 
         // =========================================================================
-        // MODULE 7: HIST01 (DEAL HISTORY & VIEW)
+        // MODULE 7: HIST01 (CLICKABLE INVOICE NO. + EDIT & DELETE ONLY)
         // =========================================================================
         let allHistoryDeals = [];
 
@@ -1367,7 +1497,7 @@
             );
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Koi deal nahi mili.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Koi invoice record nahi mila.</td></tr>`;
                 return;
             }
 
@@ -1375,21 +1505,33 @@
                 const dt = d.created_at ? new Date(d.created_at).toLocaleDateString('en-IN') : '-';
                 return `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-bold text-blue-600">${d.deal_code}<br><span class="text-[11px] text-slate-400 font-normal">${dt}</span></td>
+                        <td class="p-3">
+                            <button onclick="openDealDoc('${d.deal_code}', 'TAX INVOICE')" class="font-bold font-mono text-blue-600 hover:text-blue-800 hover:underline text-left">
+                                ${d.deal_code}
+                            </button>
+                            <br><span class="text-[11px] text-slate-400 font-normal">${dt}</span>
+                        </td>
                         <td class="p-3 font-medium">${d.client_name}<br><span class="text-[11px] text-slate-400">PO: ${d.client_po || 'N/A'}</span></td>
                         <td class="p-3">${d.vendor_name || '-'}<br><span class="px-1.5 py-0.5 text-[10px] rounded font-bold ${d.buy_gst_mode === 'WITH_GST' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${d.buy_gst_mode || ''}</span></td>
                         <td class="p-3 text-right font-mono">${formatINR(d.total_buy_cost)}</td>
                         <td class="p-3 text-right font-mono">${formatINR(d.sell_base_total)}</td>
                         <td class="p-3 text-right font-mono font-bold ${d.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(d.net_profit)}</td>
-                        <td class="p-3 text-center space-x-1">
-                            <button onclick="openDealDoc('${d.deal_code}', 'QUOTATION')" class="bg-slate-700 hover:bg-slate-800 text-white px-2 py-1 rounded text-xs font-bold">Quote</button>
-                            <button onclick="openDealDoc('${d.deal_code}', 'PROFORMA INVOICE')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs font-bold">PI</button>
-                            <button onclick="openDealDoc('${d.deal_code}', 'TAX INVOICE')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-xs font-bold">Invoice</button>
-                            <button onclick="deleteDeal('${d.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-600 px-2 py-1 rounded text-xs"><i class="fas fa-trash"></i></button>
+                        <td class="p-3 text-center space-x-1.5">
+                            <button onclick="editDeal('${d.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-2.5 py-1 rounded text-xs font-bold">
+                                <i class="fas fa-edit mr-1"></i>Edit
+                            </button>
+                            <button onclick="deleteDeal('${d.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-600 px-2.5 py-1 rounded text-xs font-bold">
+                                <i class="fas fa-trash mr-1"></i>Delete
+                            </button>
                         </td>
                     </tr>
                 `;
             }).join('');
+        }
+
+        function editDeal(id) {
+            localStorage.setItem('edit_deal_id', id);
+            loadModule('DEAL01');
         }
 
         function openDealDoc(dealCode, docType) {
@@ -1399,7 +1541,7 @@
         }
 
         async function deleteDeal(id) {
-            if (!confirm('Kya aap is deal ko history se delete karna chahte hain?')) return;
+            if (!confirm('Kya aap is invoice ko history se delete karna chahte hain?')) return;
             const { error } = await sb.from('deals').delete().eq('id', id);
             if (error) { alert('Delete failed: ' + error.message); return; }
             initHIST01();
