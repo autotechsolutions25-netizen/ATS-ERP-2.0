@@ -1,0 +1,69 @@
+/* =========================================================================
+   AutoTech Solution | Cloud ERP Custom Styles
+   ========================================================================= */
+
+.sap-header {
+    background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+}
+
+.sap-sidebar {
+    background-color: #0f172a;
+}
+
+.nav-active {
+    background-color: #1e293b;
+    border-left: 4px solid #38bdf8;
+    color: #ffffff;
+}
+
+/* Smooth custom scrollbar for sidebar & tables */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* Print Layout Rules */
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff;
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    main {
+        overflow: visible !important;
+        padding: 0 !important;
+    }
+
+    #module-container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        min-height: auto !important;
+    }
+
+    #printable-doc {
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+}
