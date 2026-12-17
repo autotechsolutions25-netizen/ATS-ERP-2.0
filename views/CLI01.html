@@ -1,0 +1,48 @@
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="bg-slate-50 p-4 md:p-5 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-800 mb-4"><i class="fas fa-user-plus text-blue-600 mr-2"></i>Add Client / Vendor</h3>
+        <form onsubmit="saveParty(event)" class="space-y-3 text-sm">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Party Type</label>
+                <select id="p-type" class="w-full mt-1 p-2 border rounded-lg bg-white">
+                    <option value="CLIENT">Client / Customer</option>
+                    <option value="VENDOR">Vendor / Dealer</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Company / Party Name</label>
+                <input type="text" id="p-name" placeholder="e.g. Indian Oil Corporation Ltd." class="w-full mt-1 p-2 border rounded-lg" required>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">GSTIN (Optional)</label>
+                <input type="text" id="p-gst" placeholder="06AAACI1681G1Z..." class="w-full mt-1 p-2 border rounded-lg uppercase">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Address & State</label>
+                <textarea id="p-addr" rows="2" placeholder="Panipat Refinery, Haryana" class="w-full mt-1 p-2 border rounded-lg" required></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Contact Person / Phone</label>
+                <input type="text" id="p-contact" placeholder="Mr. Sharma - 9876543210" class="w-full mt-1 p-2 border rounded-lg">
+            </div>
+            <button type="submit" id="btn-save-party" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-bold hover:bg-blue-700">Save to Cloud</button>
+        </form>
+    </div>
+    <div class="lg:col-span-2 border border-slate-200 rounded-xl overflow-hidden">
+        <div class="bg-slate-50 px-4 py-3 border-b font-bold text-sm text-slate-700">Registered Clients & Vendors</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs md:text-sm">
+                <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                    <tr>
+                        <th class="p-3">Type</th>
+                        <th class="p-3">Company Name</th>
+                        <th class="p-3">GSTIN</th>
+                        <th class="p-3">Address</th>
+                        <th class="p-3">Del</th>
+                    </tr>
+                </thead>
+                <tbody id="party-list" class="divide-y"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
