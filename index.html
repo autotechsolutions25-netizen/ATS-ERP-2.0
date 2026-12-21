@@ -700,7 +700,6 @@
 
             container.innerHTML = `<div class="text-center py-16"><i class="fas fa-circle-notch fa-spin text-3xl text-blue-600"></i><p class="mt-2 text-xs text-slate-500">Syncing with Supabase Cloud...</p></div>`;
             title.innerText = `Transaction: ${tcode}`;
-            sub.innerText = `Cloud Module: ${tcode}`;
 
             setTimeout(async () => {
                 if (currentTCode !== tcode) return;
