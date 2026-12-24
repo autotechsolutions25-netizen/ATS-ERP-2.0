@@ -37,7 +37,7 @@ function renderDealHistory() {
         return `
             <tr class="hover:bg-slate-50">
                 <td class="p-3">
-                    <button onclick="openDealDoc('${d.deal_code}', 'TAX INVOICE')" class="font-bold font-mono text-blue-600 hover:text-blue-800 hover:underline text-left">
+                    <button onclick="openDealDoc('${d.deal_code}', 'INVOICE')" class="font-bold font-mono text-blue-600 hover:text-blue-800 hover:underline text-left">
                         ${d.deal_code}
                     </button>
                     <br><span class="text-[11px] text-slate-400 font-normal">${dt}</span>
