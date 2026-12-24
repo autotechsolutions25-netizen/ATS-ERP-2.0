@@ -52,6 +52,7 @@ async function initDEAL01() {
             document.getElementById('d-extra-cost').value = existing.extra_cost || 0;
             dealItemsState = (existing.items || []).map(it => ({
                 desc: it.desc || '',
+                hsn: it.hsn || '',
                 buyRate: Number(it.buyRate || 0),
                 gstPct: Number(it.gstPct || 18),
                 vendorName: it.vendorName || (dealVendorsList[0] ? dealVendorsList[0].name : 'Local Vendor'),
