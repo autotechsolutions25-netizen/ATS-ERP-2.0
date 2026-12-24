@@ -74,6 +74,7 @@ async function initDEAL01() {
 
     dealItemsState = [{
         desc: '',
+        hsn: '',
         buyRate: 1000,
         gstPct: 18,
         vendorName: dealVendorsList[0] ? dealVendorsList[0].name : 'Local Vendor',
@@ -108,6 +109,7 @@ function switchDealTab(tab) {
 function addDealItem() {
     dealItemsState.push({
         desc: '',
+        hsn: '',
         buyRate: 0,
         gstPct: 18,
         vendorName: dealVendorsList[0] ? dealVendorsList[0].name : 'Local Vendor',
@@ -132,6 +134,7 @@ function updateInvestItem(idx, field, val) {
     const it = dealItemsState[idx];
     if (!it) return;
     if (field === 'desc') it.desc = val;
+    if (field === 'hsn') it.hsn = val;
     if (field === 'buyRate') {
         it.buyRate = Number(val || 0);
         it.sellRate = Number((it.buyRate * (1 + it.marginPct / 100)).toFixed(2));
@@ -180,7 +183,10 @@ function renderInvestTab() {
         <tr class="hover:bg-slate-50">
             <td class="p-2 text-center font-bold text-slate-400">${idx + 1}</td>
             <td class="p-2">
-                <input type="text" value="${(it.desc || '').replace(/"/g, '&quot;')}" oninput="updateInvestItem(${idx}, 'desc', this.value)" placeholder="e.g. Industrial Valve 2-inch (HSN 8481)" class="w-full p-2 border rounded-lg">
+                <input type="text" value="${(it.desc || '').replace(/"/g, '&quot;')}" oninput="updateInvestItem(${idx}, 'desc', this.value)" placeholder="e.g. Industrial Valve 2-inch" class="w-full p-2 border rounded-lg">
+            </td>
+            <td class="p-2">
+                <input type="text" value="${(it.hsn || '').replace(/"/g, '&quot;')}" oninput="updateInvestItem(${idx}, 'hsn', this.value)" placeholder="e.g. 8481" class="w-full p-2 border rounded-lg text-center font-mono">
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" value="${it.buyRate}" oninput="updateInvestItem(${idx}, 'buyRate', this.value)" class="w-full p-2 border rounded-lg text-right font-mono font-bold">
@@ -196,6 +202,7 @@ function renderInvestTab() {
         </tr>
     `).join('');
 }
+
 
 function renderDealTab() {
     const tbody = document.getElementById('deal-selling-body');
@@ -309,6 +316,7 @@ function syncDealSummary() {
         net_profit: netProfit,
         items: dealItemsState.map(it => ({
             desc: it.desc || 'Material Item',
+            hsn: (it.hsn || '').trim(),
             qty: it.qty,
             buyRate: it.buyRate,
             gstPct: it.gstPct,
