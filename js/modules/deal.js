@@ -1,5 +1,5 @@
 // =========================================================================
-// MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + EDIT SUPPORT)
+// MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + HSN + EDIT SUPPORT)
 // =========================================================================
 let activeDealCode = '';
 let editingDealDbId = null;
@@ -202,7 +202,6 @@ function renderInvestTab() {
         </tr>
     `).join('');
 }
-
 
 function renderDealTab() {
     const tbody = document.getElementById('deal-selling-body');
