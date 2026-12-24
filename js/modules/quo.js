@@ -88,7 +88,7 @@ async function renderDocument() {
     if (!sel || !docEl || cachedDeals.length === 0) return;
 
     const deal = cachedDeals.find(d => d.deal_code === sel.value) || cachedDeals[0];
-    const docType = document.getElementById('q-doc-type')?.value || 'TAX INVOICE';
+    const docType = document.getElementById('q-doc-type')?.value || 'INVOICE';
     const docNo = document.getElementById('q-doc-no')?.value || deal.deal_code;
     const clientObj = cachedParties.find(p => p.name === deal.client_name) || { addr: 'Client Site Address', gst: 'N/A', contact: '' };
 
