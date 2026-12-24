@@ -1,5 +1,5 @@
 // =========================================================================
-// MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + HSN + EDIT SUPPORT)
+// MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + HSN + WORK DESC)
 // =========================================================================
 let activeDealCode = '';
 let editingDealDbId = null;
@@ -48,6 +48,8 @@ async function initDEAL01() {
             badge.innerText = activeDealCode + ' (Editing)';
             if (clientSel) clientSel.value = existing.client_name;
             document.getElementById('d-po').value = existing.client_po || '';
+            const wdEl = document.getElementById('d-work-desc');
+            if (wdEl) wdEl.value = existing.work_desc || '';
             document.getElementById('d-buy-mode').value = existing.buy_gst_mode || 'WITH_GST';
             document.getElementById('d-extra-cost').value = existing.extra_cost || 0;
             dealItemsState = (existing.items || []).map(it => ({
@@ -71,6 +73,8 @@ async function initDEAL01() {
     editingDealDbId = null;
     activeDealCode = await getNextInvoiceNo();
     badge.innerText = activeDealCode;
+    const wdEl = document.getElementById('d-work-desc');
+    if (wdEl) wdEl.value = '';
 
     dealItemsState = [{
         desc: '',
@@ -252,6 +256,7 @@ function syncDealSummary() {
     const extraCost = Number(document.getElementById('d-extra-cost').value || 0);
     const clientName = document.getElementById('d-client').value || 'Client';
     const clientPo = document.getElementById('d-po').value || '';
+    const workDesc = (document.getElementById('d-work-desc')?.value || '').trim();
 
     let totalVendorCash = 0, totalItc = 0, totalEffectiveBuy = 0, totalSellBase = 0, totalSellGst = 0;
     const uniqueVendors = [...new Set(dealItemsState.map(i => i.vendorName).filter(Boolean))];
@@ -304,6 +309,7 @@ function syncDealSummary() {
         deal_code: activeDealCode,
         client_name: clientName,
         client_po: clientPo,
+        work_desc: workDesc,
         vendor_name: uniqueVendors.length === 1 ? uniqueVendors[0] : (uniqueVendors.length > 1 ? 'Multiple Vendors' : 'N/A'),
         buy_gst_mode: buyMode,
         extra_cost: extraCost,
