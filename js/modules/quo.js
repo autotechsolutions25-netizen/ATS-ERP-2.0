@@ -125,7 +125,8 @@ async function renderDocument() {
         `;
     });
 
-    const workDesc = items.length > 0 ? (items[0].desc || 'Supply of Industrial Automation Spare Parts') : 'Supply of Industrial Spare Parts';
+    const workDesc = (deal.work_desc || '').trim() || (items.length > 0 ? (items[0].desc || 'Supply of Industrial Automation Spare Parts') : 'Supply of Industrial Spare Parts');
+    
 
     try {
         let template = await loadInvoiceTemplate();
