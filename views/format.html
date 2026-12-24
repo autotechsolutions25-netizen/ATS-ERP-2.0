@@ -26,9 +26,10 @@
   .ats-inv .brand { text-align: center; }
   .ats-inv .brand h1 { font-size: 20px; margin: 0 0 3px; font-weight: 800; line-height: 1.2; }
   .ats-inv .brand div { font-size: 10px; font-weight: bold; font-style: italic; text-decoration: underline; }
-  .ats-inv .logo { width: 62px; height: 56px; display: inline-block; }
+  .ats-inv .logo { width: 62px; height: 56px; object-fit: contain; display: inline-block; }
   .ats-inv .label { font-weight: bold; }
   .ats-inv .blue { background: var(--blue-light); font-weight: bold; }
+  .ats-inv .left { text-align: left; }
   .ats-inv .center { text-align: center; }
   .ats-inv .right { text-align: right; }
   .ats-inv .bold { font-weight: bold; }
@@ -74,34 +75,14 @@
   <table class="top">
     <tr>
       <td class="logo-cell">
-        <svg class="logo" viewBox="0 0 100 90" aria-label="AutoTech logo">
-          <rect x="3" y="3" width="94" height="84" rx="7" fill="#f7f7f7" stroke="#444" stroke-width="2"/>
-          <path d="M20 23H12v42h8M80 23h8v42h-8M27 18l-7 5 7 5M73 18l7 5-7 5" fill="none" stroke="#111" stroke-width="2.5"/>
-          <circle cx="50" cy="31" r="13" fill="none" stroke="#111" stroke-width="3"/>
-          <circle cx="50" cy="31" r="5" fill="none" stroke="#111" stroke-width="2"/>
-          <path d="M50 13v5m0 26v5m-18-18h5m26 0h5m-31-13 4 4m18 18 4 4m0-26-4 4m-18 18-4 4" stroke="#111" stroke-width="2"/>
-          <rect x="27" y="57" width="46" height="13" rx="2" fill="none" stroke="#111" stroke-width="2"/>
-          <circle cx="37" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
-          <circle cx="63" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
-          <text x="50" y="81" text-anchor="middle" font-size="8" font-weight="bold">AUTOTECH</text>
-        </svg>
+        <img src="img/logo.png" class="logo" alt="AutoTech Logo">
       </td>
       <td class="brand">
         <h1>AUTOTECH SOLUTIONS</h1>
         <div>Industrial Automation &amp; Control System Suppliers</div>
       </td>
       <td class="logo-cell">
-        <svg class="logo" viewBox="0 0 100 90" aria-label="AutoTech logo">
-          <rect x="3" y="3" width="94" height="84" rx="7" fill="#f7f7f7" stroke="#444" stroke-width="2"/>
-          <path d="M20 23H12v42h8M80 23h8v42h-8M27 18l-7 5 7 5M73 18l7 5-7 5" fill="none" stroke="#111" stroke-width="2.5"/>
-          <circle cx="50" cy="31" r="13" fill="none" stroke="#111" stroke-width="3"/>
-          <circle cx="50" cy="31" r="5" fill="none" stroke="#111" stroke-width="2"/>
-          <path d="M50 13v5m0 26v5m-18-18h5m26 0h5m-31-13 4 4m18 18 4 4m0-26-4 4m-18 18-4 4" stroke="#111" stroke-width="2"/>
-          <rect x="27" y="57" width="46" height="13" rx="2" fill="none" stroke="#111" stroke-width="2"/>
-          <circle cx="37" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
-          <circle cx="63" cy="63.5" r="3" fill="none" stroke="#111" stroke-width="1.5"/>
-          <text x="50" y="81" text-anchor="middle" font-size="8" font-weight="bold">AUTOTECH</text>
-        </svg>
+        <img src="img/logo.png" class="logo" alt="AutoTech Logo">
       </td>
     </tr>
   </table>
@@ -120,7 +101,7 @@
       </td>
     </tr>
     <tr>
-      <td colspan="2" class="blue center">{{DOC_TYPE}} NO:- {{DOC_NO}}</td>
+      <td colspan="2" class="blue left">{{DOC_TYPE}} NO:- {{DOC_NO}}</td>
       <td class="blue">Bill to</td>
     </tr>
     <tr>
@@ -196,7 +177,6 @@
       <div class="ship-body">
         <div class="bold">{{CLIENT_NAME}}</div>
         <div>{{CLIENT_ADDR}}</div>
-        <div>{{CLIENT_CONTACT}}</div>
         <div>INDIA</div>
       </div>
     </div>
