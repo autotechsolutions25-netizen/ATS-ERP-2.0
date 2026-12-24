@@ -1,10 +1,12 @@
 // =========================================================================
-// MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + HSN + WORK DESC)
+// MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + HSN + UNIT + WORK DESC)
 // =========================================================================
 let activeDealCode = '';
 let editingDealDbId = null;
 let dealItemsState = [];
 let dealVendorsList = [];
+
+const UNIT_OPTIONS = ["No's", "Mtr", "Ltr", "Set", "Lum", "Pcs", "Kg", "Box", "Job", "Pair"];
 
 async function getNextInvoiceNo() {
     const { data } = await sb.from('deals').select('deal_code');
@@ -55,6 +57,7 @@ async function initDEAL01() {
             dealItemsState = (existing.items || []).map(it => ({
                 desc: it.desc || '',
                 hsn: it.hsn || '',
+                unit: it.unit || "No's",
                 buyRate: Number(it.buyRate || 0),
                 gstPct: Number(it.gstPct || 18),
                 vendorName: it.vendorName || (dealVendorsList[0] ? dealVendorsList[0].name : 'Local Vendor'),
@@ -79,6 +82,7 @@ async function initDEAL01() {
     dealItemsState = [{
         desc: '',
         hsn: '',
+        unit: "No's",
         buyRate: 1000,
         gstPct: 18,
         vendorName: dealVendorsList[0] ? dealVendorsList[0].name : 'Local Vendor',
@@ -114,6 +118,7 @@ function addDealItem() {
     dealItemsState.push({
         desc: '',
         hsn: '',
+        unit: "No's",
         buyRate: 0,
         gstPct: 18,
         vendorName: dealVendorsList[0] ? dealVendorsList[0].name : 'Local Vendor',
@@ -139,6 +144,7 @@ function updateInvestItem(idx, field, val) {
     if (!it) return;
     if (field === 'desc') it.desc = val;
     if (field === 'hsn') it.hsn = val;
+    if (field === 'unit') it.unit = val;
     if (field === 'buyRate') {
         it.buyRate = Number(val || 0);
         it.sellRate = Number((it.buyRate * (1 + it.marginPct / 100)).toFixed(2));
@@ -191,6 +197,11 @@ function renderInvestTab() {
             </td>
             <td class="p-2">
                 <input type="text" value="${(it.hsn || '').replace(/"/g, '&quot;')}" oninput="updateInvestItem(${idx}, 'hsn', this.value)" placeholder="e.g. 8481" class="w-full p-2 border rounded-lg text-center font-mono">
+            </td>
+            <td class="p-2">
+                <select onchange="updateInvestItem(${idx}, 'unit', this.value)" class="w-full p-2 border rounded-lg bg-white text-center font-semibold">
+                    ${UNIT_OPTIONS.map(u => `<option value="${u}" ${(it.unit || "No's") === u ? 'selected' : ''}>${u}</option>`).join('')}
+                </select>
             </td>
             <td class="p-2">
                 <input type="number" step="0.01" value="${it.buyRate}" oninput="updateInvestItem(${idx}, 'buyRate', this.value)" class="w-full p-2 border rounded-lg text-right font-mono font-bold">
@@ -280,7 +291,7 @@ function syncDealSummary() {
                 <td class="p-3 font-bold text-slate-400">${idx + 1}</td>
                 <td class="p-3 font-semibold text-slate-800">${it.desc || 'Material Item'}</td>
                 <td class="p-3"><span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${it.vendorName || '-'}</span></td>
-                <td class="p-3 text-center font-mono font-bold">${it.qty}</td>
+                <td class="p-3 text-center font-mono font-bold">${it.qty} ${it.unit || "No's"}</td>
                 <td class="p-3 text-right font-mono">${formatINR(it.buyRate)}</td>
                 <td class="p-3 text-right font-mono font-semibold">${formatINR(it.sellRate)}</td>
                 <td class="p-3 text-right font-mono font-bold ${unitProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(unitProfit)}</td>
@@ -322,6 +333,7 @@ function syncDealSummary() {
         items: dealItemsState.map(it => ({
             desc: it.desc || 'Material Item',
             hsn: (it.hsn || '').trim(),
+            unit: it.unit || "No's",
             qty: it.qty,
             buyRate: it.buyRate,
             gstPct: it.gstPct,
