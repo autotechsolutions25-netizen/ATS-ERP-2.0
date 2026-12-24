@@ -1,27 +1,71 @@
 <div class="space-y-6">
-    <div class="flex flex-wrap gap-2 justify-between items-center">
-        <h2 class="text-lg md:text-xl font-bold text-slate-800">Cloud Business & Profit Overview</h2>
-        <button onclick="loadModule('DEAL01')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs md:text-sm font-semibold hover:bg-blue-700 shadow">
-            <i class="fas fa-plus mr-1"></i> New Invoice / Costing
-        </button>
+    <!-- Top Welcome Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white p-5 md:p-6 rounded-2xl shadow-lg flex flex-wrap gap-4 justify-between items-center relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-64 h-64 bg-sky-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-center space-x-4 relative z-10">
+            <div class="w-14 h-14 bg-white rounded-xl p-1.5 shadow-md hidden sm:flex items-center justify-center">
+                <img src="logo.png" alt="AutoTech" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <h2 class="text-lg md:text-2xl font-extrabold tracking-tight">AutoTech Solution <span class="text-sky-400">ERP</span></h2>
+                <p class="text-xs text-slate-300 mt-0.5">Live Business, Profit Margin &amp; Payment Overview</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2 relative z-10">
+            <button onclick="loadModule('DEAL01')" class="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold shadow-lg shadow-blue-500/25 transition">
+                <i class="fas fa-plus mr-1.5"></i> New Invoice / Costing
+            </button>
+            <button onclick="loadModule('QUO01')" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition">
+                <i class="fas fa-file-pdf mr-1.5"></i> Open Invoice
+            </button>
+        </div>
     </div>
+
+    <!-- KPI Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-cards"></div>
-    <div class="border border-slate-200 rounded-xl overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 font-bold text-sm text-slate-700">Live Invoices & Profit Margin Summary</div>
+
+    <!-- Profit Margin Bar & Quick Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col justify-center" id="dash-margin-panel"></div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Quick Shortcuts</div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <button onclick="loadModule('CLI01')" class="bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-200 p-2.5 rounded-xl transition flex items-center">
+                    <i class="fas fa-address-book text-amber-500 mr-2"></i> Parties
+                </button>
+                <button onclick="loadModule('HIST01')" class="bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 p-2.5 rounded-xl transition flex items-center">
+                    <i class="fas fa-clock-rotate-left text-blue-500 mr-2"></i> History
+                </button>
+                <button onclick="loadModule('PAY01')" class="bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 p-2.5 rounded-xl transition flex items-center">
+                    <i class="fas fa-money-check-dollar text-emerald-500 mr-2"></i> Payments
+                </button>
+                <button onclick="loadModule('LOG01')" class="bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 p-2.5 rounded-xl transition flex items-center">
+                    <i class="fas fa-truck-fast text-rose-500 mr-2"></i> Dispatch
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Invoices Table -->
+    <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex justify-between items-center">
+            <span class="font-bold text-sm text-slate-800"><i class="fas fa-receipt text-blue-600 mr-2"></i>Live Invoices &amp; Profit Margin Summary</span>
+            <button onclick="loadModule('HIST01')" class="text-xs font-bold text-blue-600 hover:underline">View All &rarr;</button>
+        </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs md:text-sm whitespace-nowrap">
-                <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
+                <thead class="bg-slate-900 text-slate-200 text-[11px] uppercase tracking-wider">
                     <tr>
-                        <th class="p-3">Invoice No. / PO</th>
-                        <th class="p-3">Client</th>
-                        <th class="p-3">Vendor (Mode)</th>
-                        <th class="p-3 text-right">Investment</th>
-                        <th class="p-3 text-right">Client Base</th>
-                        <th class="p-3 text-right">Net Profit</th>
-                        <th class="p-3 text-center">Action</th>
+                        <th class="p-3.5">Invoice No. / PO</th>
+                        <th class="p-3.5">Client</th>
+                        <th class="p-3.5">Vendor (Mode)</th>
+                        <th class="p-3.5 text-right">Investment</th>
+                        <th class="p-3.5 text-right">Client Base</th>
+                        <th class="p-3.5 text-right">Net Profit</th>
+                        <th class="p-3.5 text-center">Action</th>
                     </tr>
                 </thead>
-                <tbody id="dash-deals-body" class="divide-y divide-slate-100"></tbody>
+                <tbody id="dash-deals-body" class="divide-y divide-slate-100 bg-white"></tbody>
             </table>
         </div>
     </div>
