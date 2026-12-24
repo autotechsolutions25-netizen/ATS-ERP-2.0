@@ -29,6 +29,7 @@
   .ats-inv .logo { width: 62px; height: 56px; display: inline-block; }
   .ats-inv .label { font-weight: bold; }
   .ats-inv .blue { background: var(--blue-light); font-weight: bold; }
+  .ats-inv .center { text-align: center; }
   .ats-inv .right { text-align: right; }
   .ats-inv .bold { font-weight: bold; }
   .ats-inv .details { margin-top: 0; }
@@ -36,6 +37,7 @@
   .ats-inv .details .left-title { width: 37%; }
   .ats-inv .details .gap-col { width: 10%; }
   .ats-inv .details .right-title { width: 53%; }
+  .ats-inv .wo-date-row { display: flex; justify-content: space-between; align-items: center; }
   .ats-inv .work-desc { background: var(--blue-light); font-weight: bold; padding: 5px; border: 1px solid var(--line); font-size: 10px; }
   .ats-inv .items th { background: var(--blue-light); font-size: 11px; height: 27px; }
   .ats-inv .items td { height: 31px; }
@@ -110,39 +112,40 @@
     <tr>
       <td class="label">INVOICE/ SUPPLIER DETAILS:-</td>
       <td></td>
-      <td class="label">RECEIPT DETAILS:-</td>
+      <td>
+        <div class="wo-date-row">
+          <span><b>Work Order No:-</b> {{CLIENT_PO}}</span>
+          <span><b>Date:-</b> {{DOC_DATE}}</span>
+        </div>
+      </td>
     </tr>
     <tr>
       <td colspan="2" class="blue center">{{DOC_TYPE}} NO:- {{DOC_NO}}</td>
-      <td><b>Work Order No:-</b> {{CLIENT_PO}} &nbsp;|&nbsp; <b>Date:-</b> {{DOC_DATE}}</td>
-    </tr>
-    <tr>
-      <td colspan="2"><b>AutoTech Solutions</b></td>
       <td class="blue">Bill to</td>
     </tr>
     <tr>
-      <td colspan="2">Netaji Road, Near LIC Office</td>
+      <td colspan="2"><b>AutoTech Solutions</b></td>
       <td><b>NAME:-</b> {{CLIENT_NAME}}</td>
     </tr>
     <tr>
-      <td colspan="2">Deoghar, Jharkhand- 814112</td>
+      <td colspan="2">Netaji Road, Near LIC Office</td>
       <td><b>ADDRESS:-</b> {{CLIENT_ADDR}}</td>
     </tr>
     <tr>
-      <td colspan="2"><b>PAN No.</b> OTHPK4359C</td>
-      <td><b>CONTACT:-</b> {{CLIENT_CONTACT}}</td>
-    </tr>
-    <tr>
-      <td colspan="2"><b>VENDOR CODE:-</b> 13309078</td>
+      <td colspan="2">Deoghar, Jharkhand- 814112</td>
       <td><b>PLACE OF SUPPLY:-</b> {{CLIENT_ADDR}}</td>
     </tr>
     <tr>
-      <td colspan="2"><b>Reverse Charge Applicable :-</b> NO</td>
+      <td colspan="2"><b>PAN No.</b> OTHPK4359C</td>
       <td><b>STATE CODE:-</b> {{STATE_CODE}}</td>
     </tr>
     <tr>
-      <td colspan="2"></td>
+      <td colspan="2"><b>VENDOR CODE:-</b> 13309078</td>
       <td><b>GSTIN NO:-</b> {{CLIENT_GST}}</td>
+    </tr>
+    <tr>
+      <td colspan="2"><b>Reverse Charge Applicable :-</b> NO</td>
+      <td></td>
     </tr>
   </table>
 
