@@ -1,11 +1,11 @@
 // =========================================================================
-// MODULE 1: DASH01 (DASHBOARD + SUPPORTING DOC + SAP STYLE STATUS TOAST)
+// MODULE 1: DASH01 (DASHBOARD + SUPPORTING DOC + PAYMENT STATUS + SAP TOAST)
 // =========================================================================
-const pendingDocsMap = {}; // Selected files ko Save hone se pehle hold karne ke liye
+const pendingDocsMap = {};
+const customStatusModeMap = {}; // Manual status input open/close hold karne ke liye
 
 // SAP Style Bottom-Left Status Message (5 sec auto-hide)
 function showSapStatus(msg, type = 'S') {
-    // type: 'S' = Success (Green), 'E' = Error (Red), 'W' = Warning (Amber), 'I' = Info (Blue)
     let box = document.getElementById('sap-status-bar');
     if (!box) {
         box = document.createElement('div');
@@ -153,7 +153,7 @@ function renderDashTableRows() {
     if (!tbody) return;
 
     if (cachedDeals.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">No invoices found in cloud. Click <b>"New Invoice / Costing"</b>.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400">No invoices found in cloud. Click <b>"New Invoice / Costing"</b>.</td></tr>`;
         return;
     }
 
@@ -162,6 +162,7 @@ function renderDashTableRows() {
         const pendingFile = pendingDocsMap[d.id];
         const safeDealCode = (d.deal_code || '').replace(/'/g, "\\'");
 
+        // --- ACTION COLUMN (Re-Upload Removed: Select -> Save -> View / Delete) ---
         let actionHtml = '';
         if (hasDoc) {
             actionHtml = `
@@ -170,11 +171,6 @@ function renderDashTableRows() {
                         class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm">
                         <i class="fas fa-eye mr-1"></i>View
                     </a>
-                    <label title="Re-upload Document"
-                        class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm cursor-pointer">
-                        <i class="fas fa-rotate mr-1"></i>Re-upload
-                        <input type="file" class="hidden" onchange="reuploadSupportingDoc(${idx}, this)">
-                    </label>
                     <button type="button" onclick="deleteSupportingDoc(${idx})" title="Delete Document"
                         class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm">
                         <i class="fas fa-trash"></i>
@@ -184,7 +180,7 @@ function renderDashTableRows() {
         } else if (pendingFile) {
             actionHtml = `
                 <div class="inline-flex items-center gap-1.5">
-                    <span class="text-[10px] font-mono text-slate-600 max-w-[110px] truncate" title="${pendingFile.name}">${pendingFile.name}</span>
+                    <span class="text-[10px] font-mono text-slate-600 max-w-[95px] truncate" title="${pendingFile.name}">${pendingFile.name}</span>
                     <button type="button" id="btn-save-doc-${idx}" onclick="saveSupportingDoc(${idx})"
                         class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm">
                         <i class="fas fa-save mr-1"></i>Save
@@ -197,30 +193,78 @@ function renderDashTableRows() {
             `;
         } else {
             actionHtml = `
-                <label class="inline-flex items-center bg-slate-900 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer">
-                    <i class="fas fa-paperclip mr-1.5"></i>Select Doc
+                <label class="inline-flex items-center bg-slate-900 hover:bg-blue-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm cursor-pointer">
+                    <i class="fas fa-paperclip mr-1"></i>Select
                     <input type="file" class="hidden" onchange="handleDocSelect(${idx}, this)">
                 </label>
             `;
         }
 
+        // --- STATUS COLUMN (Dropdown: Received, In Progress, Manual + Last Updated Date) ---
+        const currentStatus = (d.payment_status || 'In Progress').trim();
+        const isStandard = currentStatus === 'Received' || currentStatus === 'In Progress';
+        const showManualInput = !!customStatusModeMap[d.id];
+        const lastUpdatedText = d.status_updated_at
+            ? `Updated: ${new Date(d.status_updated_at).toLocaleDateString('en-IN')}`
+            : 'Not updated';
+
+        let statusColor = 'bg-amber-50 border-amber-300 text-amber-800';
+        if (currentStatus === 'Received') statusColor = 'bg-emerald-50 border-emerald-300 text-emerald-800';
+        else if (!isStandard) statusColor = 'bg-blue-50 border-blue-300 text-blue-800';
+
+        let statusHtml = '';
+        if (showManualInput) {
+            statusHtml = `
+                <div class="inline-flex flex-col items-center gap-1">
+                    <div class="inline-flex items-center gap-1">
+                        <input type="text" id="manual-status-${idx}" value="${isStandard ? '' : currentStatus.replace(/"/g, '&quot;')}"
+                            placeholder="Type status..." class="w-24 px-2 py-1 border border-blue-400 rounded text-[11px] bg-white outline-none">
+                        <button type="button" onclick="saveManualStatus(${idx})" title="Save Status"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-[10px] font-bold">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button type="button" onclick="cancelManualStatus(${idx})" title="Cancel"
+                            class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-1.5 py-1 rounded text-[10px] font-bold">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <span class="text-[9px] text-slate-400 font-mono">${lastUpdatedText}</span>
+                </div>
+            `;
+        } else {
+            statusHtml = `
+                <div class="inline-flex flex-col items-center gap-0.5">
+                    <select onchange="handleStatusChange(${idx}, this.value)"
+                        class="px-2 py-1 border rounded-lg text-[11px] font-bold outline-none cursor-pointer ${statusColor}">
+                        <option value="In Progress" ${currentStatus === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="Received" ${currentStatus === 'Received' ? 'selected' : ''}>Received</option>
+                        ${!isStandard ? `<option value="__CURRENT_CUSTOM__" selected>${currentStatus}</option>` : ''}
+                        <option value="__MANUAL__">+ Manual...</option>
+                    </select>
+                    <span class="text-[9px] text-slate-400 font-mono">${lastUpdatedText}</span>
+                </div>
+            `;
+        }
+
         return `
             <tr class="hover:bg-blue-50/40 transition">
-                <td class="p-3.5 font-bold text-blue-600 font-mono">
+                <td class="p-3 font-bold text-blue-600 font-mono text-xs">
                     <button type="button" onclick="openDealDoc('${safeDealCode}', 'TAX INVOICE')" class="hover:underline">${d.deal_code}</button>
-                    <br><span class="text-[11px] text-slate-400 font-sans font-normal">PO: ${d.client_po || 'N/A'}</span>
+                    <br><span class="text-[10px] text-slate-400 font-sans font-normal">PO: ${d.client_po || 'N/A'}</span>
                 </td>
-                <td class="p-3.5 font-semibold text-slate-800">${d.client_name}</td>
-                <td class="p-3.5">${d.vendor_name} <span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${d.buy_gst_mode === 'WITH_GST' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${d.buy_gst_mode}</span></td>
-                <td class="p-3.5 text-right font-mono text-slate-600">${formatINR(d.total_buy_cost)}</td>
-                <td class="p-3.5 text-right font-mono text-slate-800">${formatINR(d.sell_base_total)}</td>
-                <td class="p-3.5 text-right font-mono font-bold ${d.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(d.net_profit)}</td>
-                <td class="p-3.5 text-center">${actionHtml}</td>
+                <td class="p-3 font-semibold text-slate-800 text-[11px] leading-tight max-w-[170px] truncate" title="${(d.client_name || '').replace(/"/g, '&quot;')}">${d.client_name}</td>
+                <td class="p-3 text-xs">${d.vendor_name} <span class="px-1.5 py-0.5 text-[9px] rounded-full font-bold ${d.buy_gst_mode === 'WITH_GST' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${d.buy_gst_mode}</span></td>
+                <td class="p-3 text-right font-mono text-xs text-slate-600">${formatINR(d.total_buy_cost)}</td>
+                <td class="p-3 text-right font-mono text-xs text-slate-800">${formatINR(d.sell_base_total)}</td>
+                <td class="p-3 text-right font-mono text-xs font-bold ${d.net_profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(d.net_profit)}</td>
+                <td class="p-3 text-center">${actionHtml}</td>
+                <td class="p-3 text-center">${statusHtml}</td>
             </tr>
         `;
     }).join('');
 }
 
+// --- SUPPORTING DOC LOGIC ---
 function handleDocSelect(idx, input) {
     const deal = cachedDeals[idx];
     const file = input.files && input.files[0];
@@ -285,29 +329,6 @@ async function saveSupportingDoc(idx) {
     }
 }
 
-async function reuploadSupportingDoc(idx, input) {
-    const deal = cachedDeals[idx];
-    const file = input.files && input.files[0];
-    if (!deal || !file) return;
-
-    showSapStatus(`Uploading new file for ${deal.deal_code}...`, 'I');
-    try {
-        if (deal.supporting_doc_url) {
-            await removeFromStorage(deal.supporting_doc_url);
-        }
-        const { url, name } = await uploadToStorage(deal.deal_code, file);
-        const { error: dbErr } = await sb.from('deals')
-            .update({ supporting_doc_url: url, supporting_doc_name: name })
-            .eq('id', deal.id);
-
-        if (dbErr) throw dbErr;
-        await initDASH01();
-        showSapStatus(`Document re-uploaded for ${deal.deal_code}`, 'S');
-    } catch (err) {
-        showSapStatus(`Re-upload failed: ${err.message}`, 'E');
-    }
-}
-
 async function deleteSupportingDoc(idx) {
     const deal = cachedDeals[idx];
     if (!deal) return;
@@ -324,5 +345,59 @@ async function deleteSupportingDoc(idx) {
         showSapStatus(`Document deleted for ${deal.deal_code}`, 'S');
     } catch (err) {
         showSapStatus(`Delete failed: ${err.message}`, 'E');
+    }
+}
+
+// --- PAYMENT STATUS UPDATE LOGIC ---
+async function handleStatusChange(idx, val) {
+    const deal = cachedDeals[idx];
+    if (!deal || val === '__CURRENT_CUSTOM__') return;
+
+    if (val === '__MANUAL__') {
+        customStatusModeMap[deal.id] = true;
+        renderDashTableRows();
+        const inp = document.getElementById(`manual-status-${idx}`);
+        if (inp) inp.focus();
+        return;
+    }
+
+    await updateInvoiceStatus(deal, val);
+}
+
+function cancelManualStatus(idx) {
+    const deal = cachedDeals[idx];
+    if (!deal) return;
+    delete customStatusModeMap[deal.id];
+    renderDashTableRows();
+}
+
+async function saveManualStatus(idx) {
+    const deal = cachedDeals[idx];
+    if (!deal) return;
+    const inp = document.getElementById(`manual-status-${idx}`);
+    const customVal = (inp ? inp.value : '').trim();
+    if (!customVal) {
+        showSapStatus('Status khali nahi ho sakta', 'W');
+        return;
+    }
+    delete customStatusModeMap[deal.id];
+    await updateInvoiceStatus(deal, customVal);
+}
+
+async function updateInvoiceStatus(deal, newStatus) {
+    const nowIso = new Date().toISOString();
+    try {
+        const { error } = await sb.from('deals')
+            .update({ payment_status: newStatus, status_updated_at: nowIso })
+            .eq('id', deal.id);
+
+        if (error) throw error;
+
+        deal.payment_status = newStatus;
+        deal.status_updated_at = nowIso;
+        renderDashTableRows();
+        showSapStatus(`Status updated: ${deal.deal_code} → ${newStatus}`, 'S');
+    } catch (err) {
+        showSapStatus(`Status update failed: ${err.message}`, 'E');
     }
 }
