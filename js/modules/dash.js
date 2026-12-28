@@ -1,7 +1,42 @@
 // =========================================================================
-// MODULE 1: DASH01 (MODERN EXECUTIVE DASHBOARD + SUPPORTING DOC UPLOAD)
+// MODULE 1: DASH01 (DASHBOARD + SUPPORTING DOC + SAP STYLE STATUS TOAST)
 // =========================================================================
 const pendingDocsMap = {}; // Selected files ko Save hone se pehle hold karne ke liye
+
+// SAP Style Bottom-Left Status Message (5 sec auto-hide)
+function showSapStatus(msg, type = 'S') {
+    // type: 'S' = Success (Green), 'E' = Error (Red), 'W' = Warning (Amber), 'I' = Info (Blue)
+    let box = document.getElementById('sap-status-bar');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'sap-status-bar';
+        box.style.cssText = 'position:fixed; bottom:18px; left:18px; z-index:9999; display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:6px; font-size:12px; font-weight:700; font-family:ui-monospace, monospace; box-shadow:0 8px 24px rgba(0,0,0,0.28); transition:opacity 0.3s ease; max-width:420px;';
+        document.body.appendChild(box);
+    }
+
+    const styles = {
+        S: { bg: '#064e3b', border: '#10b981', color: '#ecfdf5', icon: 'fa-check-circle text-emerald-400' },
+        E: { bg: '#7f1d1d', border: '#ef4444', color: '#fef2f2', icon: 'fa-circle-xmark text-rose-400' },
+        W: { bg: '#78350f', border: '#f59e0b', color: '#fffbeb', icon: 'fa-triangle-exclamation text-amber-400' },
+        I: { bg: '#0f172a', border: '#38bdf8', color: '#f0f9ff', icon: 'fa-circle-info text-sky-400' }
+    };
+    const st = styles[type] || styles.I;
+
+    box.style.background = st.bg;
+    box.style.borderLeft = `4px solid ${st.border}`;
+    box.style.color = st.color;
+    box.style.opacity = '1';
+    box.style.display = 'flex';
+    box.innerHTML = `<i class="fas ${st.icon} text-sm"></i><span>${msg}</span>`;
+
+    clearTimeout(window._sapStatusTimer);
+    window._sapStatusTimer = setTimeout(() => {
+        if (box) {
+            box.style.opacity = '0';
+            setTimeout(() => { if (box) box.style.display = 'none'; }, 300);
+        }
+    }, 5000);
+}
 
 async function initDASH01() {
     const { data: deals, error: dErr } = await sb.from('deals').select('*').order('created_at', { ascending: false });
@@ -13,7 +48,8 @@ async function initDASH01() {
     if (!kpiEl || !tbody) return;
 
     if (dErr) {
-        kpiEl.innerHTML = `<div class="col-span-4 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-xs"><b>Database Error:</b> ${dErr.message} (Check API Key & SQL Grants)</div>`;
+        kpiEl.innerHTML = `<div class="col-span-4 bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-xl text-xs"><b>Database Error:</b> ${dErr.message}</div>`;
+        showSapStatus(`DB Error: ${dErr.message}`, 'E');
         return;
     }
 
@@ -121,13 +157,13 @@ function renderDashTableRows() {
         return;
     }
 
-    tbody.innerHTML = cachedDeals.map(d => {
+    tbody.innerHTML = cachedDeals.map((d, idx) => {
         const hasDoc = !!d.supporting_doc_url;
         const pendingFile = pendingDocsMap[d.id];
+        const safeDealCode = (d.deal_code || '').replace(/'/g, "\\'");
 
         let actionHtml = '';
         if (hasDoc) {
-            // File already saved: View, Re-upload, Delete options
             actionHtml = `
                 <div class="inline-flex items-center gap-1.5">
                     <a href="${d.supporting_doc_url}" target="_blank" title="${d.supporting_doc_name || 'View Supporting Doc'}"
@@ -137,35 +173,33 @@ function renderDashTableRows() {
                     <label title="Re-upload Document"
                         class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm cursor-pointer">
                         <i class="fas fa-rotate mr-1"></i>Re-upload
-                        <input type="file" class="hidden" onchange="reuploadSupportingDoc(${d.id}, '${d.deal_code}', this)">
+                        <input type="file" class="hidden" onchange="reuploadSupportingDoc(${idx}, this)">
                     </label>
-                    <button onclick="deleteSupportingDoc(${d.id}, '${d.supporting_doc_url}')" title="Delete Document"
+                    <button type="button" onclick="deleteSupportingDoc(${idx})" title="Delete Document"
                         class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
             `;
         } else if (pendingFile) {
-            // File selected, waiting to click Save
             actionHtml = `
                 <div class="inline-flex items-center gap-1.5">
                     <span class="text-[10px] font-mono text-slate-600 max-w-[110px] truncate" title="${pendingFile.name}">${pendingFile.name}</span>
-                    <button id="btn-save-doc-${d.id}" onclick="saveSupportingDoc(${d.id}, '${d.deal_code}')"
+                    <button type="button" id="btn-save-doc-${idx}" onclick="saveSupportingDoc(${idx})"
                         class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shadow-sm">
                         <i class="fas fa-save mr-1"></i>Save
                     </button>
-                    <button onclick="cancelPendingDoc(${d.id})" title="Cancel"
+                    <button type="button" onclick="cancelPendingDoc(${idx})" title="Cancel"
                         class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1.5 rounded-lg text-[11px] font-bold transition">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
             `;
         } else {
-            // No file uploaded yet: Select option
             actionHtml = `
                 <label class="inline-flex items-center bg-slate-900 hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm cursor-pointer">
                     <i class="fas fa-paperclip mr-1.5"></i>Select Doc
-                    <input type="file" class="hidden" onchange="handleDocSelect(${d.id}, this)">
+                    <input type="file" class="hidden" onchange="handleDocSelect(${idx}, this)">
                 </label>
             `;
         }
@@ -173,7 +207,7 @@ function renderDashTableRows() {
         return `
             <tr class="hover:bg-blue-50/40 transition">
                 <td class="p-3.5 font-bold text-blue-600 font-mono">
-                    <button onclick="openDealDoc('${d.deal_code}', 'TAX INVOICE')" class="hover:underline">${d.deal_code}</button>
+                    <button type="button" onclick="openDealDoc('${safeDealCode}', 'TAX INVOICE')" class="hover:underline">${d.deal_code}</button>
                     <br><span class="text-[11px] text-slate-400 font-sans font-normal">PO: ${d.client_po || 'N/A'}</span>
                 </td>
                 <td class="p-3.5 font-semibold text-slate-800">${d.client_name}</td>
@@ -187,16 +221,21 @@ function renderDashTableRows() {
     }).join('');
 }
 
-function handleDocSelect(dealId, input) {
+function handleDocSelect(idx, input) {
+    const deal = cachedDeals[idx];
     const file = input.files && input.files[0];
-    if (!file) return;
-    pendingDocsMap[dealId] = file;
+    if (!deal || !file) return;
+    pendingDocsMap[deal.id] = file;
     renderDashTableRows();
+    showSapStatus(`File selected: ${file.name} — Click Save to upload`, 'I');
 }
 
-function cancelPendingDoc(dealId) {
-    delete pendingDocsMap[dealId];
+function cancelPendingDoc(idx) {
+    const deal = cachedDeals[idx];
+    if (!deal) return;
+    delete pendingDocsMap[deal.id];
     renderDashTableRows();
+    showSapStatus(`Selection cancelled for ${deal.deal_code}`, 'W');
 }
 
 async function uploadToStorage(dealCode, file) {
@@ -220,62 +259,70 @@ async function removeFromStorage(fileUrl) {
     await sb.storage.from('erp-proofs').remove([storagePath]);
 }
 
-async function saveSupportingDoc(dealId, dealCode) {
-    const file = pendingDocsMap[dealId];
+async function saveSupportingDoc(idx) {
+    const deal = cachedDeals[idx];
+    if (!deal) return;
+    const file = pendingDocsMap[deal.id];
     if (!file) return;
 
-    const btn = document.getElementById(`btn-save-doc-${dealId}`);
+    const btn = document.getElementById(`btn-save-doc-${idx}`);
     if (btn) { btn.innerText = 'Saving...'; btn.disabled = true; }
 
     try {
-        const { url, name } = await uploadToStorage(dealCode, file);
+        const { url, name } = await uploadToStorage(deal.deal_code, file);
         const { error: dbErr } = await sb.from('deals')
             .update({ supporting_doc_url: url, supporting_doc_name: name })
-            .eq('id', dealId);
+            .eq('id', deal.id);
 
         if (dbErr) throw dbErr;
 
-        delete pendingDocsMap[dealId];
+        delete pendingDocsMap[deal.id];
         await initDASH01();
+        showSapStatus(`Document saved for ${deal.deal_code}`, 'S');
     } catch (err) {
-        alert('Upload error: ' + err.message);
+        showSapStatus(`Save failed: ${err.message}`, 'E');
         if (btn) { btn.innerHTML = '<i class="fas fa-save mr-1"></i>Save'; btn.disabled = false; }
     }
 }
 
-async function reuploadSupportingDoc(dealId, dealCode, input) {
+async function reuploadSupportingDoc(idx, input) {
+    const deal = cachedDeals[idx];
     const file = input.files && input.files[0];
-    if (!file) return;
+    if (!deal || !file) return;
 
-    const existing = cachedDeals.find(d => d.id === dealId);
+    showSapStatus(`Uploading new file for ${deal.deal_code}...`, 'I');
     try {
-        if (existing && existing.supporting_doc_url) {
-            await removeFromStorage(existing.supporting_doc_url);
+        if (deal.supporting_doc_url) {
+            await removeFromStorage(deal.supporting_doc_url);
         }
-        const { url, name } = await uploadToStorage(dealCode, file);
+        const { url, name } = await uploadToStorage(deal.deal_code, file);
         const { error: dbErr } = await sb.from('deals')
             .update({ supporting_doc_url: url, supporting_doc_name: name })
-            .eq('id', dealId);
+            .eq('id', deal.id);
 
         if (dbErr) throw dbErr;
         await initDASH01();
+        showSapStatus(`Document re-uploaded for ${deal.deal_code}`, 'S');
     } catch (err) {
-        alert('Re-upload error: ' + err.message);
+        showSapStatus(`Re-upload failed: ${err.message}`, 'E');
     }
 }
 
-async function deleteSupportingDoc(dealId, fileUrl) {
-    if (!confirm('Kya aap is supporting document ko delete karna chahte hain?')) return;
+async function deleteSupportingDoc(idx) {
+    const deal = cachedDeals[idx];
+    if (!deal) return;
+    if (!confirm(`Kya aap ${deal.deal_code} ka supporting document delete karna chahte hain?`)) return;
 
     try {
-        await removeFromStorage(fileUrl);
+        await removeFromStorage(deal.supporting_doc_url);
         const { error: dbErr } = await sb.from('deals')
             .update({ supporting_doc_url: null, supporting_doc_name: null })
-            .eq('id', dealId);
+            .eq('id', deal.id);
 
         if (dbErr) throw dbErr;
         await initDASH01();
+        showSapStatus(`Document deleted for ${deal.deal_code}`, 'S');
     } catch (err) {
-        alert('Delete error: ' + err.message);
+        showSapStatus(`Delete failed: ${err.message}`, 'E');
     }
 }
