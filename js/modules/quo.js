@@ -92,13 +92,14 @@ async function renderDocument() {
     const docNo = document.getElementById('q-doc-no')?.value || deal.deal_code;
     const clientObj = cachedParties.find(p => p.name === deal.client_name) || { addr: 'Client Site Address', gst: 'N/A', contact: '' };
 
-    // Extract State Code from first 2 digits of GSTIN if available
-    const gstStr = (clientObj.gst || '').trim();
+    // Invoice Date: DEAL01 se saved invoice_date lein, nahi to aaj ki date
     const docDate = deal.invoice_date
-    ? new Date(deal.invoice_date).toLocaleDateString('en-IN')
-    : new Date().toLocaleDateString('en-IN');
+        ? new Date(deal.invoice_date).toLocaleDateString('en-IN')
+        : new Date().toLocaleDateString('en-IN');
 
-const stateCode = (deal.state_code || '').trim() || (clientObj.gst ? clientObj.gst.substring(0, 2) : '-');
+    // State Code: DEAL01 ka manual state_code pehle, nahi to GSTIN ke pehle 2 digits
+    const gstStr = (clientObj.gst || '').trim();
+    const stateCode = (deal.state_code || '').trim() || (/^\d{2}/.test(gstStr) ? gstStr.substring(0, 2) : '-');
 
     let rowsHtml = '', netTotal = 0;
     const items = deal.items || [];
@@ -130,7 +131,6 @@ const stateCode = (deal.state_code || '').trim() || (clientObj.gst ? clientObj.g
     });
 
     const workDesc = (deal.work_desc || '').trim() || (items.length > 0 ? (items[0].desc || 'Supply of Industrial Automation Spare Parts') : 'Supply of Industrial Spare Parts');
-    
 
     try {
         let template = await loadInvoiceTemplate();
@@ -138,7 +138,7 @@ const stateCode = (deal.state_code || '').trim() || (clientObj.gst ? clientObj.g
         const replacements = {
             '{{DOC_TYPE}}': docType,
             '{{DOC_NO}}': docNo,
-            '{{DOC_DATE}}': new Date().toLocaleDateString('en-IN'),
+            '{{DOC_DATE}}': docDate,
             '{{CLIENT_PO}}': deal.client_po || 'As per discussion',
             '{{CLIENT_NAME}}': deal.client_name || '',
             '{{CLIENT_ADDR}}': clientObj.addr || '',
