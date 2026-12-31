@@ -38,9 +38,17 @@
                     <option value="WITHOUT_GST">Without GST (Unregistered)</option>
                 </select>
             </div>
-            <div class="sm:col-span-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Invoice Date</label>
+                <input type="date" id="d-inv-date" onchange="syncDealSummary()" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white font-mono">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">State Code (Manual)</label>
+                <input type="text" id="d-state-code" oninput="syncDealSummary()" placeholder="e.g. 07 / 20 / 19" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white font-mono">
+            </div>
+            <div>
                 <label class="block text-xs font-bold text-slate-600">Work Description (Invoice Header ke liye)</label>
-                <input type="text" id="d-work-desc" oninput="syncDealSummary()" placeholder="e.g. Spare parts for TLF loading arm and DCV" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+                <input type="text" id="d-work-desc" oninput="syncDealSummary()" placeholder="e.g. Spare parts for TLF loading arm" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
             </div>
         </div>
 
