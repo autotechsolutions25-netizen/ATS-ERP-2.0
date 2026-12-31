@@ -94,7 +94,11 @@ async function renderDocument() {
 
     // Extract State Code from first 2 digits of GSTIN if available
     const gstStr = (clientObj.gst || '').trim();
-    const stateCode = /^\d{2}/.test(gstStr) ? gstStr.substring(0, 2) : '-';
+    const docDate = deal.invoice_date
+    ? new Date(deal.invoice_date).toLocaleDateString('en-IN')
+    : new Date().toLocaleDateString('en-IN');
+
+const stateCode = (deal.state_code || '').trim() || (clientObj.gst ? clientObj.gst.substring(0, 2) : '-');
 
     let rowsHtml = '', netTotal = 0;
     const items = deal.items || [];
