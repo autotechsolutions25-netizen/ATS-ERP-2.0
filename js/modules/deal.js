@@ -1,5 +1,5 @@
 // =========================================================================
-// MODULE 3: DEAL01 (AUTO INVOICE NO. + 3-TAB ENGINE + HSN + UNIT + WORK DESC)
+// MODULE 3: DEAL01 (AUTO INVOICE NO. + DATE + STATE CODE + HSN + UNIT + WORK DESC)
 // =========================================================================
 let activeDealCode = '';
 let editingDealDbId = null;
@@ -40,6 +40,10 @@ async function initDEAL01() {
             `<option value="IOCL">IOCL (Add in CLI01)</option>`;
     }
 
+    const invDateEl = document.getElementById('d-inv-date');
+    const stateCodeEl = document.getElementById('d-state-code');
+    const todayStr = new Date().toISOString().split('T')[0];
+
     const editId = localStorage.getItem('edit_deal_id');
     if (editId) {
         localStorage.removeItem('edit_deal_id');
@@ -50,6 +54,8 @@ async function initDEAL01() {
             badge.innerText = activeDealCode + ' (Editing)';
             if (clientSel) clientSel.value = existing.client_name;
             document.getElementById('d-po').value = existing.client_po || '';
+            if (invDateEl) invDateEl.value = existing.invoice_date || todayStr;
+            if (stateCodeEl) stateCodeEl.value = existing.state_code || '';
             const wdEl = document.getElementById('d-work-desc');
             if (wdEl) wdEl.value = existing.work_desc || '';
             document.getElementById('d-buy-mode').value = existing.buy_gst_mode || 'WITH_GST';
@@ -76,6 +82,8 @@ async function initDEAL01() {
     editingDealDbId = null;
     activeDealCode = await getNextInvoiceNo();
     badge.innerText = activeDealCode;
+    if (invDateEl) invDateEl.value = todayStr;
+    if (stateCodeEl) stateCodeEl.value = '';
     const wdEl = document.getElementById('d-work-desc');
     if (wdEl) wdEl.value = '';
 
@@ -267,6 +275,8 @@ function syncDealSummary() {
     const extraCost = Number(document.getElementById('d-extra-cost').value || 0);
     const clientName = document.getElementById('d-client').value || 'Client';
     const clientPo = document.getElementById('d-po').value || '';
+    const invoiceDate = document.getElementById('d-inv-date')?.value || new Date().toISOString().split('T')[0];
+    const stateCode = (document.getElementById('d-state-code')?.value || '').trim();
     const workDesc = (document.getElementById('d-work-desc')?.value || '').trim();
 
     let totalVendorCash = 0, totalItc = 0, totalEffectiveBuy = 0, totalSellBase = 0, totalSellGst = 0;
@@ -313,13 +323,15 @@ function syncDealSummary() {
     document.getElementById('sum-client-base').innerText = `Base: ${formatINR(totalSellBase)} + GST: ${formatINR(totalSellGst)}`;
     document.getElementById('sum-net-profit').innerText = formatINR(netProfit);
     document.getElementById('sum-profit-pct').innerText = `Net Margin: ${totalSellBase > 0 ? ((netProfit / totalSellBase) * 100).toFixed(1) : 0}%`;
-    document.getElementById('sum-header-client').innerText = `${clientName} ${clientPo ? '| PO: ' + clientPo : ''}`;
+    document.getElementById('sum-header-client').innerText = `${clientName} ${clientPo ? '| PO: ' + clientPo : ''} | Date: ${invoiceDate}`;
     document.getElementById('summary-items-body').innerHTML = sumRows;
 
     window.currentDealSnapshot = {
         deal_code: activeDealCode,
         client_name: clientName,
         client_po: clientPo,
+        invoice_date: invoiceDate,
+        state_code: stateCode,
         work_desc: workDesc,
         vendor_name: uniqueVendors.length === 1 ? uniqueVendors[0] : (uniqueVendors.length > 1 ? 'Multiple Vendors' : 'N/A'),
         buy_gst_mode: buyMode,
