@@ -1,0 +1,82 @@
+<div class="space-y-5">
+    <!-- Header & Total Card -->
+    <div class="flex flex-wrap gap-3 justify-between items-center border-b pb-3">
+        <div>
+            <h2 class="text-lg md:text-xl font-bold text-slate-800">Invest Summary</h2>
+            <p class="text-xs text-slate-500">Sirf unn entries ka record jahan invest kiya gaya hai</p>
+        </div>
+        <div class="bg-blue-600 text-white px-4 py-2 rounded-xl shadow-sm text-right">
+            <div class="text-[10px] font-bold uppercase opacity-80">Total Invested</div>
+            <div id="inv-total-amount" class="text-lg font-extrabold font-mono">₹0.00</div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Form -->
+    <form id="inv-form" onsubmit="saveInvestment(event)" class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+        <div class="flex justify-between items-center">
+            <h3 id="inv-form-title" class="text-xs font-bold uppercase text-slate-700 tracking-wider">
+                <i class="fas fa-plus-circle text-blue-600 mr-1"></i> Add New Investment
+            </h3>
+            <button type="button" id="inv-cancel-btn" onclick="resetInvestmentForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1 rounded-lg font-bold">
+                Cancel Edit
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Description *</label>
+                <input type="text" id="inv-desc" placeholder="e.g. Advance / Material" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white" required>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Place</label>
+                <input type="text" id="inv-place" placeholder="e.g. Deoghar / Tikri" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Amount (₹) *</label>
+                <input type="number" step="0.01" id="inv-amount" placeholder="0.00" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white font-mono" required>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Company Name</label>
+                <input type="text" id="inv-company" placeholder="e.g. IOCL / Vendor" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Concern Person</label>
+                <input type="text" id="inv-person" placeholder="e.g. Rajesh Ji" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white">
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-1">
+            <button type="submit" id="inv-submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-xs font-bold shadow transition">
+                <i class="fas fa-save mr-1.5"></i> Save Investment
+            </button>
+        </div>
+    </form>
+
+    <!-- Search Bar -->
+    <div class="flex justify-between items-center gap-3">
+        <div class="relative w-full sm:w-80">
+            <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="inv-search" oninput="renderInvestmentTable()" placeholder="Search description, place, company..." class="w-full pl-8 pr-3 py-2 border rounded-lg text-xs bg-white outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+    </div>
+
+    <!-- Summary Table -->
+    <div class="border border-slate-200 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs min-w-[780px]">
+                <thead class="bg-slate-900 text-slate-200 uppercase text-[11px]">
+                    <tr>
+                        <th class="p-3 w-10 text-center">#</th>
+                        <th class="p-3">Description</th>
+                        <th class="p-3">Place</th>
+                        <th class="p-3 text-right">Amount</th>
+                        <th class="p-3">Company Name</th>
+                        <th class="p-3">Concern Person</th>
+                        <th class="p-3 text-center w-32">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="inv-table-body" class="divide-y bg-white"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
