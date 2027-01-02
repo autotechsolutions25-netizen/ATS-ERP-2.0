@@ -82,6 +82,7 @@ async function loadModule(tcode, el = null) {
         if (tcode === 'PAY01' && typeof initPAY01 === 'function') await initPAY01();
         if (tcode === 'LOG01' && typeof initLOG01 === 'function') await initLOG01();
         if (tcode === 'HIST01' && typeof initHIST01 === 'function') await initHIST01();
+        if (tcode === 'INV01') initINV01();
 
     } catch (err) {
         container.innerHTML = `
