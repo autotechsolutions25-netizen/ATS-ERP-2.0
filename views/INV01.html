@@ -3,7 +3,7 @@
     <div class="flex flex-wrap gap-3 justify-between items-center border-b pb-3">
         <div>
             <h2 class="text-lg md:text-xl font-bold text-slate-800">Invest Summary</h2>
-            <p class="text-xs text-slate-500">Sirf unn entries ka record jahan invest kiya gaya hai</p>
+            <p class="text-xs text-slate-500">Sirf unn entries ka record jahan invest kiya gaya hai (Date-wise tracking)</p>
         </div>
         <div class="bg-blue-600 text-white px-4 py-2 rounded-xl shadow-sm text-right">
             <div class="text-[10px] font-bold uppercase opacity-80">Total Invested</div>
@@ -22,7 +22,11 @@
             </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-slate-600">Date *</label>
+                <input type="date" id="inv-date" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white font-mono" required>
+            </div>
             <div>
                 <label class="block text-xs font-bold text-slate-600">Description *</label>
                 <input type="text" id="inv-desc" placeholder="e.g. Advance / Material" class="w-full mt-1 p-2 border rounded-lg text-sm bg-white" required>
@@ -56,23 +60,24 @@
     <div class="flex justify-between items-center gap-3">
         <div class="relative w-full sm:w-80">
             <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="inv-search" oninput="renderInvestmentTable()" placeholder="Search description, place, company..." class="w-full pl-8 pr-3 py-2 border rounded-lg text-xs bg-white outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="inv-search" oninput="renderInvestmentTable()" placeholder="Search date, description, place, company..." class="w-full pl-8 pr-3 py-2 border rounded-lg text-xs bg-white outline-none focus:ring-2 focus:ring-blue-500">
         </div>
     </div>
 
     <!-- Summary Table -->
     <div class="border border-slate-200 rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs min-w-[780px]">
+            <table class="w-full text-left text-xs min-w-[860px]">
                 <thead class="bg-slate-900 text-slate-200 uppercase text-[11px]">
                     <tr>
                         <th class="p-3 w-10 text-center">#</th>
+                        <th class="p-3 w-28">Date</th>
                         <th class="p-3">Description</th>
                         <th class="p-3">Place</th>
                         <th class="p-3 text-right">Amount</th>
                         <th class="p-3">Company Name</th>
                         <th class="p-3">Concern Person</th>
-                        <th class="p-3 text-center w-32">Action</th>
+                        <th class="p-3 text-center w-28">Action</th>
                     </tr>
                 </thead>
                 <tbody id="inv-table-body" class="divide-y bg-white"></tbody>
